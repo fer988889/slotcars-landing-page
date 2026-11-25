@@ -40,6 +40,7 @@ export function createSnapshots(steps: Step[]) {
 
   async function renderMissing() {
     const video = document.createElement('video');
+    video.crossOrigin = 'anonymous';
     video.muted = true;
     video.playsInline = true;
     video.preload = 'auto';
