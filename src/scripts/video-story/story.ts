@@ -2,10 +2,11 @@ import gsap from 'gsap';
 import type Lenis from 'lenis';
 import type { Direction, Focus, Scene, Step, StoryOptions } from '../../types/video-story';
 import { STORY_CONFIG as CONFIG } from './config';
-import { hidePanel, hideStill, showPanel, showStill, transitionScenes, zoomOut, zoomToFocus } from './effects';
+import { hidePanel, hideStill, showIntroContent, showPanel, showStill, transitionScenes, zoomOut, zoomToFocus } from './effects';
 import { listenScrollGestures } from './gestures';
 import { createJumper, createSnapshots, findJumpLayer, type Jumper, type Snapshots } from './jump';
-import { buildSteps, findScenes, readFocus } from './scenes';
+import { prefersReducedMotion } from './motion';
+import { buildSteps, findScenes, readFocus, readSpotlight } from './scenes';
 import { endTime, loadVideo, seekTo, whenTimeReaches } from './video';
 
 const PAGE_SCROLL_DURATION = 1.2;
@@ -24,28 +25,21 @@ export async function initVideoStory({ scroll }: StoryOptions) {
   let navigateTo = (target: HTMLElement) => {
     pendingTarget = target;
   };
-  if (scroll) listenAnchorLinks((target) => navigateTo(target));
-  scroll?.stop();
-  const unlockTouch = scroll ? lockTouchScroll() : () => {};
+  listenAnchorLinks((target) => navigateTo(target));
+  scroll.stop();
+  const unlockTouch = lockTouchScroll();
   gsap.set(scenes.slice(1).map((scene) => scene.el), { autoAlpha: 0 });
   const allLoaded = Promise.all(scenes.map((scene) => loadVideo(scene.forward)));
   if (!(await loadVideo(scenes[0].forward))) {
     unlockTouch();
-    scroll?.start();
+    scroll.start();
     return;
   }
   await seekTo(scenes[0].forward, scenes[0].start);
   await framePresented(scenes[0].forward);
 
   const firstFocus = readFocus(panels[0]);
-  if (!scroll) {
-    showStill(scenes[0], firstFocus).progress(1);
-    scenes[0].forward.style.visibility = '';
-    gsap.set(panels[0], { autoAlpha: 1 });
-    return;
-  }
-
-  const [loaded] = await Promise.all([allLoaded, playIntro(scenes[0], panels[0], firstFocus)]);
+  const [loaded] = await Promise.all([allLoaded, playIntro(scenes[0], panels[0], firstFocus, readSpotlight(panels[0]))]);
   const steps = buildSteps(scenes.filter((_, i) => loaded[i]), panels);
   const snapshots = createSnapshots(steps);
   snapshots.save(steps[0]);
@@ -69,22 +63,26 @@ function framePresented(video: HTMLVideoElement) {
   });
 }
 
-async function playIntro(scene: Scene, panel: HTMLElement, focus: Focus | null) {
-  gsap.set(scene.el, { autoAlpha: 0, scale: CONFIG.introScale });
-  showStill(scene, focus).progress(1);
+async function playIntro(scene: Scene, panel: HTMLElement, focus: Focus | null, spotlight: boolean) {
+  gsap.set(scene.el, { autoAlpha: 0, scale: prefersReducedMotion() ? 1 : CONFIG.introScale });
+  showStill(scene, focus, spotlight).progress(1);
   scene.forward.style.visibility = '';
   const fade = gsap.to(scene.el, { autoAlpha: 1, scale: 1, duration: CONFIG.introFade, ease: 'power2.out' });
   await gsap.delayedCall(CONFIG.introPanelDelay, () => {});
-  await Promise.all([showPanel(panel, 1), fade]);
+  await Promise.all([showIntroContent(panel) ?? showPanel(panel, 1), fade]);
 }
 
 function isStoryPanel(target: HTMLElement) {
   return target.matches('[data-panel]');
 }
 
+function scrollPage(scroll: Lenis, target: HTMLElement | number) {
+  scroll.scrollTo(target, prefersReducedMotion() ? { immediate: true } : { duration: PAGE_SCROLL_DURATION });
+}
+
 function scrollOutOfStory(scroll: Lenis, target: HTMLElement | number) {
   scroll.start();
-  scroll.scrollTo(target, { duration: PAGE_SCROLL_DURATION });
+  scrollPage(scroll, target);
 }
 
 function announceStep(step: Step) {
@@ -120,14 +118,14 @@ function startNavigation(story: HTMLElement, scroll: Lenis, steps: Step[], snaps
     if (isAnimating) return;
     const target = currentStep + direction;
     if (target > lastStep) releaseScroll();
-    else if (direction === 1) runStep(target, playForward);
+    else if (direction === 1) runStep(target, prefersReducedMotion() ? fadeForward : playForward);
     else if (target >= 0) runStep(target, (from, to, isCancelled) => jumper.jump(from, to, -1, isCancelled));
   }
 
   async function navigateTo(target: HTMLElement) {
     if (!isStoryPanel(target)) {
       if (gestures.isEnabled()) releaseScroll(target);
-      else scroll.scrollTo(target, { duration: PAGE_SCROLL_DURATION });
+      else scrollPage(scroll, target);
       return;
     }
 
@@ -158,6 +156,10 @@ function startNavigation(story: HTMLElement, scroll: Lenis, steps: Step[], snaps
     gestures.reset();
   }
 
+  function fadeForward(from: Step, to: Step, isCancelled: () => boolean) {
+    return jumper.jump(from, to, 1, isCancelled);
+  }
+
   async function playForward(from: Step, to: Step, isCancelled: () => boolean) {
     hidePanel(from.panel, 1);
     hideStill(from.scene);
@@ -166,7 +168,7 @@ function startNavigation(story: HTMLElement, scroll: Lenis, steps: Step[], snaps
     else await changeScene(from, to, isCancelled);
     if (isCancelled()) return;
 
-    showStill(to.scene, to.focus);
+    showStill(to.scene, to.focus, to.spotlight);
     snapshots.save(to);
     await showPanel(to.panel, 1);
   }
@@ -218,13 +220,17 @@ function startNavigation(story: HTMLElement, scroll: Lenis, steps: Step[], snaps
 
   async function scrollBackToStory(duration: number, keepCurrentGesture: boolean) {
     scroll.stop();
-    const position = { y: window.scrollY };
-    await gsap.to(position, {
-      y: 0,
-      duration,
-      ease: 'power2.out',
-      onUpdate: () => window.scrollTo(0, position.y),
-    });
+    if (prefersReducedMotion()) {
+      window.scrollTo(0, 0);
+    } else {
+      const position = { y: window.scrollY };
+      await gsap.to(position, {
+        y: 0,
+        duration,
+        ease: 'power2.out',
+        onUpdate: () => window.scrollTo(0, position.y),
+      });
+    }
     hasLeftStory = false;
     gestures.enable(keepCurrentGesture);
   }

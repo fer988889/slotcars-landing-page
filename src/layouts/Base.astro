@@ -28,7 +28,7 @@ const { title, description } = Astro.props;
     <link rel="preconnect" href={new URL(assetUrl('/')).origin} crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Barlow:ital,wght@1,900&family=Barlow+Condensed:wght@400;700&display=swap" />
   </head>
   <body>
     <div id="intro-loader">
@@ -88,7 +88,14 @@ const { title, description } = Astro.props;
   </body>
 </html>
 <style is:global>
-  :root { --bg:#0b0d14; --fg:#f4f5f8; --accent:#ff3d2e; --accent2:#ffc83d; }
+  :root { 
+    --bg:#0b0d14; 
+    --fg:#f4f5f8; 
+    --accent:#e3141c; 
+    --accent-dark:#7a0a10; 
+    --surface:#131315; 
+    --accent2:#ffc83d; 
+  }
   * { box-sizing: border-box; margin: 0; }
   html.lenis, html.lenis body { height: auto; }
   html.lenis-stopped { overflow: hidden; }

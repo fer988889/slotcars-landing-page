@@ -1,22 +1,38 @@
 import gsap from 'gsap';
 import type { Direction, Focus, Scene, Transition } from '../../types/video-story';
 import { STORY_CONFIG as CONFIG } from './config';
+import { prefersReducedMotion } from './motion';
 import { renderStill } from './still';
+
+function panelOffset() {
+  return prefersReducedMotion() ? 0 : CONFIG.panelOffset;
+}
 
 export function showPanel(panel: HTMLElement, direction: Direction) {
   return gsap.fromTo(
     panel,
-    { autoAlpha: 0, y: 40 * direction },
+    { autoAlpha: 0, y: panelOffset() * direction },
     { autoAlpha: 1, y: 0, duration: CONFIG.panelDuration },
   );
 }
 
+export function showIntroContent(panel: HTMLElement) {
+  const items = gsap.utils.toArray<HTMLElement>('[data-intro]', panel);
+  if (items.length === 0) return null;
+  gsap.set(items, { autoAlpha: 0 });
+  gsap.set(panel, { autoAlpha: 1, y: 0 });
+  const timeline = gsap.timeline({ defaults: { duration: CONFIG.introItemDuration, ease: 'power1.out' } });
+  items.forEach((el, i) => {
+    timeline.to(el, { autoAlpha: 1 }, CONFIG.introSteps[i] ?? CONFIG.introSteps.at(-1));
+  });
+  return timeline;
+}
 export function hidePanel(panel: HTMLElement, direction: Direction) {
-  return gsap.to(panel, { autoAlpha: 0, y: -40 * direction, duration: CONFIG.panelDuration });
+  return gsap.to(panel, { autoAlpha: 0, y: -panelOffset() * direction, duration: CONFIG.panelDuration });
 }
 
-export function showStill(scene: Scene, focus: Focus | null, delay = 0) {
-  renderStill(scene.forward, scene.still, focus);
+export function showStill(scene: Scene, focus: Focus | null, spotlight = false, delay = 0) {
+  renderStill(scene.forward, scene.still, focus, spotlight);
   return gsap.to(scene.still, { autoAlpha: 1, duration: CONFIG.stillFadeIn, delay });
 }
 
