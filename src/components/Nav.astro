@@ -62,13 +62,33 @@ const { sections } = Astro.props;
     });
   }
 
+  let storyId = nav?.querySelector<HTMLElement>('[data-nav-link].active')?.dataset.navLink;
+
+  nav?.addEventListener('click', (event) => {
+    const hash = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]')?.hash.slice(1);
+    if (hash && hash !== 'contacto') storyId = hash;
+  });
+
   nav?.querySelectorAll<HTMLElement>('[data-nav-link]').forEach((link) => {
     link.addEventListener('click', () => setActiveLink(link.dataset.navLink));
   });
 
   document.addEventListener('story:step', (event) => {
-    setActiveLink((event as CustomEvent<{ id: string }>).detail.id);
+    storyId = (event as CustomEvent<{ id: string }>).detail.id;
+    setActiveLink(storyId);
   });
+
+  const mobileMenu = window.matchMedia('(max-width: 900px)');
+  const contact = document.getElementById('contacto');
+  if (contact) {
+    new IntersectionObserver(
+      (entries) => {
+        if (!mobileMenu.matches) return;
+        setActiveLink(entries[entries.length - 1].isIntersecting ? 'contacto' : storyId);
+      },
+      { rootMargin: '-50% 0px -49% 0px' },
+    ).observe(contact);
+  }
 </script>
 
 <style>
