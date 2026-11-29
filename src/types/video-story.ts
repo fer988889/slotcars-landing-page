@@ -27,11 +27,12 @@ export interface StoryPanelProps {
   time?: number;
   focus?: { x: number; y: number };
   align?: 'center' | 'right';
+  spotlight?: boolean;
 }
 
 
 export interface StoryOptions {
-  scroll: Lenis | null;
+  scroll: Lenis;
 }
 
 export type Direction = 1 | -1;
@@ -62,4 +63,5 @@ export interface Step {
   panel: HTMLElement;
   time: number;
   focus: Focus | null;
+  spotlight: boolean;
 }

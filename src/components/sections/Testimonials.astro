@@ -1,26 +1,28 @@
 ---
 import StoryPanel from '../StoryPanel.astro';
+import TestimonialsMarquee from '../testimonials/TestimonialsMarquee.astro';
 import type { StoryPanelProps } from '../../types/video-story';
-
 type Props = StoryPanelProps;
-
-const testimonials = [
-  { quote: 'Los chicos no querían irse. Fue lo mejor del cumple.', author: 'Laura, cumpleaños infantil' },
-  { quote: 'Armaron todo en una hora y se encargaron de cada detalle.', author: 'Martín, evento corporativo' },
-  { quote: 'Grandes y chicos compitiendo toda la tarde. Volvemos a contratar.', author: 'Sofía, fiesta familiar' },
-];
 ---
 <StoryPanel {...Astro.props}>
-  <h2>Lo que dicen</h2>
-  <div class="quotes">
-    {testimonials.map(({ quote, author }) => (
-      <blockquote>“{quote}”<cite>{author}</cite></blockquote>
-    ))}
-  </div>
+  <h2 class="title">Lo que dicen</h2>
+  <span class="rule" aria-hidden="true"></span>
+  <TestimonialsMarquee />
 </StoryPanel>
-
 <style>
-  .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 18rem)); gap: 1.5rem; }
-  blockquote { margin: 0; padding: 1.5rem; border-radius: 1rem; background: rgb(11 13 20 / .55); font-size: 1.05rem; display: grid; gap: 1rem; }
-  cite { color: var(--accent2); font-style: normal; font-weight: 700; font-size: .95rem; }
+  /* El panel base centra por contenido; aca la columna ocupa todo el ancho para que el marquee llegue a los bordes y la mascara quede dentro de pantalla. */
+  :global(.panel:has(.marquee)) { grid-template-columns: minmax(0, 1fr); padding-inline: 0; }
+  .title { margin-bottom: 0; color: #fff; font-weight: 700; text-shadow: 0 2px 16px rgb(0 0 0 / .55); }
+  .rule {
+    display: block;
+    width: 8rem;
+    height: 2px;
+    margin: .9rem auto 1.5rem;
+    background: linear-gradient(to right, transparent, #ef4444, transparent);
+    box-shadow: 0 0 12px rgb(239 68 68 / .6);
+  }
+  @media (max-width: 768px) {
+    .title { font-size: clamp(1.75rem, 8vw, 2.25rem); }
+    .rule { margin: .6rem auto .75rem; }
+  }
 </style>

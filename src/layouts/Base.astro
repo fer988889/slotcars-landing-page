@@ -3,7 +3,7 @@ import type { BaseProps } from '../types/layout';
 import { assetUrl } from '../lib/assets';
 
 type Props = BaseProps;
-const { title, description } = Astro.props;
+const { title, description, intro = true } = Astro.props;
 ---
 <!doctype html>
 <html lang="es">
@@ -12,7 +12,8 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <script is:inline>
+    {intro && (
+<script is:inline>
       history.scrollRestoration = 'manual';
       document.documentElement.classList.add('is-loading');
       document.addEventListener('click', function (event) {
@@ -24,13 +25,16 @@ const { title, description } = Astro.props;
         window.__pendingLink = link;
       }, true);
     </script>
+    )}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href={new URL(assetUrl('/')).origin} crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Barlow:ital,wght@1,900&family=Barlow+Condensed:wght@400;700&display=swap" />
   </head>
   <body>
+    {intro && (
+    <>
     <div id="intro-loader">
       <video id="intro-loader-video" data-src={assetUrl('final intro lading page.mp4').replace(/ /g, '%20')} muted playsinline preload="none"></video>
       <button type="button" id="intro-skip">Saltar intro</button>
@@ -84,11 +88,20 @@ const { title, description } = Astro.props;
         requestAnimationFrame(tick);
       })();
     </script>
+    </>
+    )}
     <slot />
   </body>
 </html>
 <style is:global>
-  :root { --bg:#0b0d14; --fg:#f4f5f8; --accent:#ff3d2e; --accent2:#ffc83d; }
+  :root { 
+    --bg:#0b0d14; 
+    --fg:#f4f5f8; 
+    --accent:#e3141c; 
+    --accent-dark:#7a0a10; 
+    --surface:#131315; 
+    --accent2:#ffc83d; 
+  }
   * { box-sizing: border-box; margin: 0; }
   html.lenis, html.lenis body { height: auto; }
   html.lenis-stopped { overflow: hidden; }
