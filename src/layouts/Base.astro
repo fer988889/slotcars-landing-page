@@ -1,6 +1,9 @@
-﻿---
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+---
+import type { BaseProps } from '../types/layout';
+import { assetUrl } from '../lib/assets';
+
+type Props = BaseProps;
+const { title, description, intro = true } = Astro.props;
 ---
 <!doctype html>
 <html lang="es">
@@ -9,15 +12,113 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {intro && (
+<script is:inline>
+      history.scrollRestoration = 'manual';
+      document.documentElement.classList.add('is-loading');
+      document.addEventListener('click', function (event) {
+        if (!document.documentElement.classList.contains('is-loading')) return;
+        var link = event.target.closest && event.target.closest('a[href^="#"]');
+        if (!link) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.__pendingLink = link;
+      }, true);
+    </script>
+    )}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href={new URL(assetUrl('/')).origin} crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Barlow:ital,wght@1,900&family=Barlow+Condensed:wght@400;700&display=swap" />
   </head>
   <body>
+    {intro && (
+    <>
+    <div id="intro-loader">
+      <video id="intro-loader-video" data-src={assetUrl('final intro lading page.mp4').replace(/ /g, '%20')} muted playsinline preload="none"></video>
+      <button type="button" id="intro-skip">Saltar intro</button>
+    </div>
+    <script is:inline>
+      (function () {
+        var CUT_AT = 6;
+        var loader = document.getElementById('intro-loader');
+        var video = document.getElementById('intro-loader-video');
+        if (!loader || !video) return;
+        if (window.matchMedia('(max-width: 768px)').matches) return loader.remove();
+        video.src = video.getAttribute('data-src');
+        var done = false;
+        var skip = document.getElementById('intro-skip');
+        var SCROLL_KEYS = [32, 33, 34, 35, 36, 37, 38, 39, 40];
+        function blockWheel(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+        function blockKeys(e) {
+          if (e.target === skip || SCROLL_KEYS.indexOf(e.keyCode) === -1) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+        window.addEventListener('wheel', blockWheel, { capture: true, passive: false });
+        window.addEventListener('touchmove', blockWheel, { capture: true, passive: false });
+        window.addEventListener('keydown', blockKeys, true);
+        function dismiss() {
+          if (done) return;
+          done = true;
+          video.pause();
+          window.removeEventListener('wheel', blockWheel, true);
+          window.removeEventListener('touchmove', blockWheel, true);
+          window.removeEventListener('keydown', blockKeys, true);
+          loader.classList.add('is-hidden');
+          setTimeout(function () { loader.remove(); }, 600);
+        }
+        function isPageLoading() {
+          return document.documentElement.classList.contains('is-loading');
+        }
+        function tick() {
+          if (done) return;
+          if (video.currentTime >= CUT_AT) {
+            video.pause();
+            if (!isPageLoading()) return dismiss();
+          }
+          requestAnimationFrame(tick);
+        }
+        skip.addEventListener('click', dismiss);
+        video.addEventListener('error', dismiss);
+        video.addEventListener('ended', function () { CUT_AT = 0; });
+        var started = video.play();
+        if (started && started.catch) started.catch(dismiss);
+        requestAnimationFrame(tick);
+      })();
+    </script>
+    </>
+    )}
     <slot />
   </body>
 </html>
 <style is:global>
-  :root { --bg:#0b0d14; --fg:#f4f5f8; --accent:#ff3d2e; --accent2:#ffc83d; }
+  :root { 
+    --bg:#0b0d14; 
+    --fg:#f4f5f8; 
+    --accent:#e3141c; 
+    --accent-dark:#7a0a10; 
+    --surface:#131315; 
+    --accent2:#ffc83d; 
+  }
   * { box-sizing: border-box; margin: 0; }
   html.lenis, html.lenis body { height: auto; }
+  html.lenis-stopped { overflow: hidden; }
+  html.is-loading, html.is-loading body { overflow: hidden; touch-action: none; }
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
   body { background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; overflow-x: hidden; }
+  #intro-loader { position: fixed; inset: 0; z-index: 9999; background: #000; transition: opacity .5s ease; }
+  @media (max-width: 768px) { #intro-loader { display: none; } }
+  #intro-loader.is-hidden { opacity: 0; pointer-events: none; }
+  #intro-loader video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #intro-skip { position: absolute; left: 50%; bottom: 3.5rem; transform: translateX(-50%); padding: .9rem 2rem; background: rgb(0 0 0 / .25); color: #fff; border: 1.5px solid #fff; border-radius: 999px; font: inherit; font-size: .85rem; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; box-shadow: 0 0 0 1px rgb(255 255 255 / .15), 0 0 0 3px rgb(255 255 255 / .1), 0 0 0 6px rgb(255 255 255 / .06), 0 0 0 9px rgb(255 255 255 / .03); transition: background .2s; }
+  #intro-skip:hover, #intro-skip:focus-visible { background: rgb(255 255 255 / .2); }
   a { color: inherit; }
+  h1 { font-size: clamp(2.5rem, 8vw, 6rem); line-height: 1; margin-bottom: 1rem; }
+  h2 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1rem; }
+  .btn { background: var(--accent); color: #fff; padding: .6rem 1.2rem; border-radius: 999px; text-decoration: none; font-weight: 700; display: inline-block; }
+  .btn.big { padding: .9rem 2rem; font-size: 1.1rem; }
+  .btn--ghost { background: transparent; border: 2px solid currentColor; }
 </style>
