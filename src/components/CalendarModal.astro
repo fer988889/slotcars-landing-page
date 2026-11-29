@@ -1,0 +1,211 @@
+---
+const calendarUrl = String(import.meta.env.PUBLIC_CALENDAR_URL || '').trim();
+---
+<dialog class="calendar-modal" id="calendar-modal" aria-labelledby="calendar-title" data-lenis-prevent data-url={calendarUrl}>
+  <div class="calendar-modal__panel">
+    <header class="calendar-modal__head">
+      <div>
+        <h2 id="calendar-title">Agendá tu reunión</h2>
+        <p>Elegí el día y la hora que mejor te quede.</p>
+      </div>
+      <button type="button" class="calendar-modal__close" data-calendar-close aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
+      </button>
+    </header>
+    <div class="calendar-modal__body">
+      <p class="calendar-modal__status" data-calendar-status>
+        {calendarUrl ? 'Cargando agenda…' : 'La agenda estará disponible muy pronto.'}
+      </p>
+      <iframe class="calendar-modal__frame" title="Calendario para agendar una reunión" data-calendar-frame referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </div>
+</dialog>
+<style>
+  .calendar-modal {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    width: min(60rem, 92vw);
+    max-width: none;
+    margin: auto;
+    height: min(46rem, 88vh);
+    height: min(46rem, 88dvh);
+    max-height: none;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / .09);
+    border-radius: 1.25rem;
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: 0 2rem 5rem rgb(0 0 0 / .65), 0 0 3rem color-mix(in srgb, var(--accent) 18%, transparent);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform: translateY(.5rem) scale(.96);
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .calendar-modal[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 260ms;
+  }
+  @starting-style {
+    .calendar-modal[open] { opacity: 0; transform: translateY(.5rem) scale(.96); }
+  }
+  .calendar-modal::backdrop {
+    background: rgb(8 9 14 / .78);
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+  .calendar-modal[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .calendar-modal[open]::backdrop { opacity: 0; }
+  }
+  :global(html:has(.calendar-modal[open])) { overflow: hidden; }
+
+  .calendar-modal__panel { display: flex; flex-direction: column; height: 100%; }
+  .calendar-modal__head {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 1rem 1.75rem;
+    border-bottom: 1px solid rgb(255 255 255 / .07);
+  }
+  .calendar-modal__head::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 1.75rem;
+    width: 4rem;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--accent);
+    box-shadow: 0 0 1rem color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  h2 {
+    margin: .25rem 0 0;
+    font-family: 'Barlow', system-ui, sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -.03em;
+    color: #fff;
+  }
+  .calendar-modal__head p {
+    margin: .35rem 0 0;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: .05em;
+    color: #b9bcc6;
+  }
+  .calendar-modal__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / .06);
+    color: #e2e4e9;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ease-out), background-color 160ms ease;
+  }
+  .calendar-modal__close:active { transform: scale(.94); background: rgb(255 255 255 / .14); }
+  .calendar-modal__close:focus-visible,
+  .calendar-modal__frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .calendar-modal__close:hover { background: rgb(255 255 255 / .14); }
+  }
+
+  .calendar-modal__body { position: relative; flex: 1; min-height: 0; background: #fff; }
+  .calendar-modal__status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 2rem;
+    text-align: center;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: 1.25rem;
+    letter-spacing: .05em;
+    color: #5f6368;
+  }
+  .calendar-modal__status[hidden] { display: none; }
+  .calendar-modal__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+  .calendar-modal__frame:not([src]) { display: none; }
+
+  @media (max-width: 640px) {
+    .calendar-modal {
+      width: 100%;
+      height: 92vh;
+      height: 92dvh;
+      margin: auto 0 0;
+      border-radius: 1.25rem 1.25rem 0 0;
+      border-bottom: 0;
+      transform: translateY(100%);
+      transition:
+        opacity 200ms var(--ease-out),
+        transform 280ms var(--ease-drawer),
+        overlay 280ms allow-discrete,
+        display 280ms allow-discrete;
+    }
+    .calendar-modal[open] { transform: none; transition-duration: 320ms; }
+    @starting-style {
+      .calendar-modal[open] { opacity: 1; transform: translateY(100%); }
+    }
+    .calendar-modal__head { padding-left: 1.25rem; }
+    .calendar-modal__head::before { left: 1.25rem; }
+    .calendar-modal__body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .calendar-modal,
+    .calendar-modal[open] { transform: none; }
+    @starting-style {
+      .calendar-modal[open] { transform: none; }
+    }
+  }
+</style>
+<script>
+  const modal = document.getElementById('calendar-modal') as HTMLDialogElement | null;
+  const frame = modal?.querySelector<HTMLIFrameElement>('[data-calendar-frame]');
+  const status = modal?.querySelector<HTMLElement>('[data-calendar-status]');
+
+  const open = () => {
+    if (!modal || modal.open) return;
+    modal.showModal();
+    const url = modal.dataset.url;
+    if (url && frame && !frame.getAttribute('src')) {
+      frame.addEventListener('load', () => status?.setAttribute('hidden', ''), { once: true });
+      frame.src = url;
+    }
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    if (target?.closest('[data-calendar-open]')) open();
+  });
+
+  modal?.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target === modal || target.closest('[data-calendar-close]')) modal.close();
+  });
+</script>

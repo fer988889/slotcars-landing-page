@@ -14,6 +14,7 @@ export interface StoryScene {
   video: string;
   transition?: Transition;
   align?: SceneAlign;
+  start?: number;
 }
 
 export interface VideoStoryProps {
@@ -21,15 +22,17 @@ export interface VideoStoryProps {
 }
 
 export interface StoryPanelProps {
+  id: string;
   scene: string;
   time?: number;
   focus?: { x: number; y: number };
   align?: 'center' | 'right';
+  spotlight?: boolean;
 }
 
 
 export interface StoryOptions {
-  scroll: Lenis | null;
+  scroll: Lenis;
 }
 
 export type Direction = 1 | -1;
@@ -41,7 +44,6 @@ export interface Focus {
 
 export interface Player {
   playForwardTo(time: number): Promise<void>;
-  playBackwardTo(time: number): Promise<void>;
 }
 
 export interface Scene {
@@ -53,6 +55,7 @@ export interface Scene {
   player: Player;
   transition: Transition;
   align: Required<SceneAlign>;
+  start: number;
 }
 
 export interface Step {
@@ -60,4 +63,5 @@ export interface Step {
   panel: HTMLElement;
   time: number;
   focus: Focus | null;
+  spotlight: boolean;
 }
