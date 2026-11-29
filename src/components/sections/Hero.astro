@@ -132,4 +132,8 @@ type Props = StoryPanelProps;
     .hero .sub, .hero .tag { font-size: 1rem; max-width: 30ch; text-align: center; }
     .lanes line { stroke-width: 1.5px; }
   }
+  @media (hover: none) and (pointer: coarse) {
+    [data-intro] { will-change: opacity; }
+    :global(.panel:has(> .hero)) { will-change: transform, opacity; }
+  }
 </style>
