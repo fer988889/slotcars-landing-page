@@ -1,0 +1,140 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { assetUrl } from '../lib/assets';
+const bg = assetUrl('404 image.webp').replace(/ /g, '%20');
+---
+<Base
+  title="Página no encontrada | Slotcars"
+  description="La página que buscás no existe o se movió."
+  intro={false}
+>
+  <main class="nf">
+    <div class="nf__media">
+      <Image
+        src={bg}
+        alt=""
+        width={1672}
+        height={941}
+        widths={[640, 960, 1280, 1672]}
+        sizes="(max-width: 640px) 135vw, 100vw"
+        format="webp"
+        quality={72}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        draggable="false"
+      />
+    </div>
+    <div class="nf__content">
+      <h1>Te saliste de la pista</h1>
+      <p>Esta página no existe o cambió de lugar.</p>
+      <a class="btn big cta" href="/">
+        Volver al inicio
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </a>
+    </div>
+  </main>
+</Base>
+<style>
+  .nf {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+  }
+  .nf__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  }
+  .nf__media :global(img) {
+    display: block;
+    width: 135%;
+    max-width: none;
+    height: auto;
+    margin-left: -17.5%;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    pointer-events: none;
+  }
+  .nf__content {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: 1rem 6vw calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-family: 'Barlow', system-ui, sans-serif;
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: .95;
+    letter-spacing: -.035em;
+    transform: skewX(-4deg) scaleY(.93);
+    color: #fff;
+    text-shadow: 0 6px 28px rgb(0 0 0 / .65);
+  }
+  p {
+    margin: 1.2rem 0 1.8rem;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: clamp(1.2rem, 4.5vw, 1.4rem);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: .05em;
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / .9), 0 2px 16px rgb(0 0 0 / .85);
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: 1rem;
+    box-shadow: 0 0 1.75rem color-mix(in srgb, var(--accent) 60%, transparent);
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cta svg { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .cta:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .cta:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
+    .cta:hover svg { transform: translateX(3px); }
+  }
+
+  @media (min-aspect-ratio: 1/1) {
+    .nf { position: relative; display: grid; align-items: end; }
+    .nf__media {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .nf__media :global(img) {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      object-fit: cover;
+      object-position: 50% 35%;
+    }
+    .nf__media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgb(8 9 14 / .92) 0%, rgb(8 9 14 / .6) 30%, transparent 58%);
+    }
+    .nf__content { padding-bottom: calc(max(2.5rem, 7svh) + env(safe-area-inset-bottom, 0px)); }
+    h1 { font-size: clamp(2.6rem, 5vw, 4.2rem); }
+    p { font-size: clamp(1.15rem, 1.8vw, 1.4rem); }
+  }
+</style>
