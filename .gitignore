@@ -28,3 +28,6 @@ Thumbs.db
 .vercel/
 .netlify/
 .wrangler/
+
+#kiro
+.kiro

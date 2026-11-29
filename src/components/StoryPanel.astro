@@ -3,7 +3,7 @@ import type { StoryPanelProps } from '../types/video-story';
 
 type Props = StoryPanelProps;
 
-const { id, scene, time, focus, align = 'center' } = Astro.props;
+const { id, scene, time, focus, align = 'center', spotlight = false } = Astro.props;
 ---
 <div
   id={id}
@@ -13,6 +13,7 @@ const { id, scene, time, focus, align = 'center' } = Astro.props;
   data-time={time}
   data-focus-x={focus?.x}
   data-focus-y={focus?.y}
+  data-spotlight={spotlight ? '' : undefined}
 >
   <slot />
 </div>

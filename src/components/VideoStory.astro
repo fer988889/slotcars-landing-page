@@ -1,6 +1,7 @@
 ---
 import type { VideoStoryProps } from '../types/video-story';
 import ScrollHint from './ScrollHint.astro';
+import { assetUrl } from '../lib/assets';
 
 type Props = VideoStoryProps;
 
@@ -20,7 +21,7 @@ const { scenes } = Astro.props;
       >
         <div class="scene-zoom" data-scene-zoom>
           <div class="scene-frame">
-            <video data-video="forward" style={i === 0 ? 'visibility:hidden' : undefined} src={`/videos/${scene.video}.mp4${i === 0 ? `#t=${scene.start ?? 0.001}` : ''}`} muted playsinline preload="auto"></video>
+            <video data-video="forward" style={i === 0 ? 'visibility:hidden' : undefined} crossorigin="anonymous" src={`${assetUrl(`${scene.video}.mp4`)}${i === 0 ? `#t=${scene.start ?? 0.001}` : ''}`} muted playsinline preload="auto"></video>
             <canvas data-still></canvas>
           </div>
         </div>

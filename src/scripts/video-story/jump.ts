@@ -40,6 +40,7 @@ export function createSnapshots(steps: Step[]) {
 
   async function renderMissing() {
     const video = document.createElement('video');
+    video.crossOrigin = 'anonymous';
     video.muted = true;
     video.playsInline = true;
     video.preload = 'auto';
@@ -54,7 +55,7 @@ export function createSnapshots(steps: Step[]) {
       await seekTo(video, step.time);
       if (images.has(step)) continue;
       const image = document.createElement('canvas');
-      renderStill(video, image, step.focus);
+      renderStill(video, image, step.focus, step.spotlight);
       images.set(step, image);
     }
 
@@ -96,7 +97,7 @@ export function createJumper(steps: Step[], layer: JumpLayer, snapshots: Snapsho
       gsap.set(layer.zoom, restZoom(to.focus));
       return;
     }
-    renderStill(from.scene.forward, layer.still, null);
+    renderStill(from.scene.forward, layer.still, null, from.spotlight);
     gsap.set(layer.zoom, {
       scale: gsap.getProperty(from.scene.zoom, 'scale'),
       xPercent: gsap.getProperty(from.scene.zoom, 'xPercent'),
@@ -105,7 +106,7 @@ export function createJumper(steps: Step[], layer: JumpLayer, snapshots: Snapsho
 
   function paintStill(to: Step, snapshot: HTMLCanvasElement | null) {
     if (snapshot) copyCanvas(snapshot, to.scene.still);
-    else renderStill(to.scene.forward, to.scene.still, to.focus);
+    else renderStill(to.scene.forward, to.scene.still, to.focus, to.spotlight);
     gsap.set(to.scene.still, { autoAlpha: 1 });
     if (!snapshot) snapshots.save(to);
   }

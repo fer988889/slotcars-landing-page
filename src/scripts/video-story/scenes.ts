@@ -37,6 +37,10 @@ export function readFocus(panel: HTMLElement): Focus | null {
   return { x: Number(focusX) / 100, y: Number(focusY) / 100 };
 }
 
+export function readSpotlight(panel: HTMLElement) {
+  return panel.dataset.spotlight !== undefined;
+}
+
 export function buildSteps(scenes: Scene[], panels: HTMLElement[]): Step[] {
   return scenes.flatMap((scene, index) => {
     const scenePanels = panels.filter((panel) => panel.dataset.scene === scene.name);
@@ -46,6 +50,7 @@ export function buildSteps(scenes: Scene[], panels: HTMLElement[]): Step[] {
       panel,
       time: panel.dataset.time ? Number(panel.dataset.time) : times[i],
       focus: readFocus(panel),
+      spotlight: readSpotlight(panel),
     }));
   });
 }
