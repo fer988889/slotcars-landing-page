@@ -1,139 +1,166 @@
 ---
-import StoryPanel from '../StoryPanel.astro';
-import type { StoryPanelProps } from '../../types/video-story';
-type Props = StoryPanelProps;
+import ParallaxBand from '../ui/ParallaxBand.astro';
+import { MEDIA } from '../../config/media';
+import { SECTION } from '../../config/sections';
 ---
-<StoryPanel {...Astro.props} spotlight>
-  <div class="decor" aria-hidden="true" data-intro="deco">
-    <span class="band band--tl"></span>
-    <span class="band band--right"></span>
-    <svg class="lanes" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="lane-l" gradientUnits="userSpaceOnUse" x1="0" y1="88" x2="44" y2="63.5">
-          <stop offset="0" stop-color="#e3141c" stop-opacity=".3" />
-          <stop offset="1" stop-color="#e3141c" stop-opacity="0" />
-        </linearGradient>
-        <linearGradient id="lane-r" gradientUnits="userSpaceOnUse" x1="100" y1="93" x2="56" y2="64">
-          <stop offset="0" stop-color="#e3141c" stop-opacity=".3" />
-          <stop offset="1" stop-color="#e3141c" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      <line x1="0" y1="88" x2="44" y2="63.5" stroke="url(#lane-l)" />
-      <line x1="100" y1="93" x2="56" y2="64" stroke="url(#lane-r)" />
-    </svg>
-  </div>
-  <div class="hero">
+<ParallaxBand id={SECTION.hero} variant="hero" image={MEDIA.heroBackground} priority>
+  <div class="hero-stage" data-parallax-fg>
     <div class="hero-top">
-      <h1 data-intro="lead">La pista llega<br /><em>a tu evento</em></h1>
-      <span class="swoosh" aria-hidden="true" data-intro="deco"></span>
-      <p class="sub" data-intro="support">Autos a control remoto, obstáculos y toda la emoción.</p>
+      <h1 class="hero-title" aria-label="La pista llega a tu evento">
+        <span class="title-mask">
+          <span class="title-line title-line--1" data-hero-line="1">La pista llega</span>
+        </span>
+        <span class="title-mask">
+          <em class="title-line title-line--2" data-hero-line="2">a tu evento</em>
+        </span>
+      </h1>
+      <span class="swoosh" aria-hidden="true" data-hero-swoosh></span>
+      <p class="hero-sub" data-hero-sub>
+        Autos a control remoto, obstáculos y toda la emoción.
+      </p>
     </div>
-    <div class="hero-bottom" data-intro="support">
-      <p class="tag">Nosotros ponemos todo.</p>
-      <a class="btn big cta" href="#contacto">
+
+    <div class="hero-bottom" data-hero-bottom>
+      <p class="hero-tag">Nosotros ponemos todo.</p>
+      <a class="btn big cta" href={`#${SECTION.howItWorks}`}>
         Quiero cotizar
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </a>
     </div>
   </div>
-</StoryPanel>
+</ParallaxBand>
+
 <style>
-  .hero {
-    position: absolute;
-    inset: 0;
+  .hero-stage {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: calc(4rem + 8svh) 5vw 20svh;
+    padding: calc(4rem + 9svh) 5vw 13svh;
     font-family: 'Montserrat', system-ui, sans-serif;
+    text-align: center;
   }
-  .hero-top, .hero-bottom { display: grid; justify-items: center; }
-  h1 {
+
+  .hero-top,
+  .hero-bottom {
+    display: grid;
+    justify-items: center;
+  }
+
+  .hero-title {
     margin: 0;
     font-family: 'Barlow', system-ui, sans-serif;
     font-size: clamp(3.2rem, 7vw, 6.2rem);
     font-weight: 900;
     font-style: italic;
-    line-height: .92;
+    line-height: .94;
     letter-spacing: -.035em;
-    display: inline-block;
     transform: skewX(-4deg) scaleY(.93);
     transform-origin: center;
     color: #fff;
     text-shadow: 0 6px 28px rgb(0 0 0 / .65);
   }
-  h1 em { display: block; font-style: italic; color: var(--accent); }
+
+  .title-mask {
+    display: block;
+    padding: .04em .14em;
+  }
+
+  .title-line {
+    display: block;
+    will-change: transform, clip-path;
+  }
+
+  .title-line--2 {
+    font-style: italic;
+    color: var(--accent);
+  }
+
   .swoosh {
     width: min(36rem, 62vw);
     height: .22rem;
-    margin: .6rem 0 1.5rem;
+    margin: .55rem 0 1.4rem;
     border-radius: 50%;
     background: linear-gradient(90deg, transparent, var(--accent) 22%, var(--accent) 78%, transparent);
     box-shadow: 0 0 1.25rem color-mix(in srgb, var(--accent) 70%, transparent);
     transform: skewX(-24deg);
   }
-  .hero .sub, .hero .tag {
+
+  .hero-sub,
+  .hero-tag {
     margin: 0;
-    max-width: none;
     font-family: 'Barlow Condensed', system-ui, sans-serif;
-    font-size: clamp(1rem, 1.7vw, 1.3rem);
+    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
     font-weight: 400;
     letter-spacing: .05em;
     color: #e2e4e9;
+    text-shadow: 0 2px 14px rgb(0 0 0 / .8);
   }
-  .hero .tag { margin-bottom: 1rem; font-weight: 700; color: #fff; }
+
+  .hero-tag {
+    margin-bottom: 1rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
   .cta {
     display: inline-flex;
     align-items: center;
     gap: .6rem;
     font-size: 1rem;
     text-shadow: none;
-    transition: transform 160ms ease-out, background-color 160ms ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
   }
-  .cta svg { transition: transform 160ms ease-out; }
-  .cta:active { transform: scale(.97); }
+
+  .cta svg {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .cta:active {
+    transform: scale(.97);
+  }
+
   @media (hover: hover) and (pointer: fine) {
-    .cta:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
-    .cta:hover svg { transform: translateX(3px); }
+    .cta:hover {
+      background: color-mix(in srgb, var(--accent) 85%, white);
+    }
+    .cta:hover svg {
+      transform: translateX(3px);
+    }
   }
-  .decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  .decor > span { position: absolute; display: block; }
-  .band--tl {
-    top: 0;
-    left: 0;
-    width: min(26vw, 44svh);
-    aspect-ratio: 1;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--accent) 26%, transparent) 0 36%,
-      transparent 36% 40%,
-      color-mix(in srgb, var(--accent) 18%, transparent) 40% 50%,
-      transparent 50%
-    );
-    mask-image: linear-gradient(to top right, #000 10%, transparent 80%);
+
+  /* Estado inicial previo a la animación de entrada para evitar un flash */
+  [data-hero-line],
+  [data-hero-swoosh],
+  [data-hero-sub],
+  [data-hero-bottom] {
+    opacity: 0;
   }
-  .band--right {
-    top: 38%;
-    right: 0;
-    width: 16vw;
-    height: 34svh;
-    background: linear-gradient(to left, color-mix(in srgb, var(--accent) 45%, transparent), transparent 85%);
-    clip-path: polygon(45% 0, 100% 0, 100% 100%, 0 100%);
-    mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 70%, transparent);
+
+  @media (max-width: 640px) {
+    .hero-stage {
+      padding-top: calc(4rem + 6svh);
+      padding-bottom: 16svh;
+    }
+    .hero-title {
+      font-size: 12.2vw;
+    }
+    .hero-sub,
+    .hero-tag {
+      font-size: 1.05rem;
+      max-width: 30ch;
+    }
   }
-  .lanes { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .lanes line { stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linecap: round;  }
-  .cta { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }  @media (max-width: 640px) {
-    .hero { padding-top: calc(4rem + 5svh); padding-bottom: 18svh; }
-    .band--tl { width: 36vw; }
-    .band--right { display: none; }
-    .hero h1 { font-size: 12.5vw; }
-    .hero .sub, .hero .tag { font-size: 1rem; max-width: 30ch; text-align: center; }
-    .lanes line { stroke-width: 1.5px; }
-  }
-  @media (hover: none) and (pointer: coarse) {
-    [data-intro] { will-change: opacity; }
-    :global(.panel:has(> .hero)) { will-change: transform, opacity; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .title-line {
+      will-change: auto;
+    }
   }
 </style>
