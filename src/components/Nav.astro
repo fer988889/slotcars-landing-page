@@ -1,5 +1,6 @@
 ---
 import { assetUrl } from '../lib/assets';
+import CtaButton from './ui/CtaButton.astro';
 
 interface Props {
   sections: { id: string; label: string }[];
@@ -28,10 +29,7 @@ const { sections } = Astro.props;
   </nav>
 
   <div class="end">
-    <a class="contact" href="#contacto">
-      Contacto
-      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-    </a>
+    <CtaButton href="#contacto" size="md" class="contact" style="--cta-min-width: var(--contact-width)">Contacto</CtaButton>
     <button class="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links" data-nav-toggle>
       <span></span><span></span><span></span>
     </button>
@@ -190,25 +188,6 @@ const { sections } = Astro.props;
 
   .end { position: relative; justify-self: end; display: flex; align-items: center; gap: 1rem; }
 
-  .contact {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .45rem;
-    min-width: var(--contact-width);
-    padding: .6rem 1.3rem;
-    border-radius: 999px;
-    background: var(--nav-red);
-    color: #fff;
-    font-size: .85rem;
-    font-weight: 700;
-    text-decoration: none;
-    box-shadow:
-      0 0 0 1px rgb(227 20 28 / .45),
-      0 0 0 3px rgb(227 20 28 / .2),
-      0 0 0 6px rgb(227 20 28 / .08);
-  }
-
   .links .menu-contact { display: none; }
 
   .burger { display: none; width: 2.25rem; height: 2.25rem; padding: .5rem; border: 0; background: none; cursor: pointer; flex-direction: column; justify-content: space-between; }
@@ -270,7 +249,6 @@ const { sections } = Astro.props;
       --slash-slant: 1.5rem;
     }
     .flag { display: none; }
-    .contact { padding: .5rem 1rem; font-size: .8rem; }
     .logo img { height: 2rem; }
   }
 </style>

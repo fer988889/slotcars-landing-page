@@ -18,10 +18,10 @@ export function initOverlayGestures({ isBusy, isOpen, canExitUpward, open, close
     if (isBusy()) return;
 
     if (!isOpen() && delta > threshold && isAtPageBottom()) {
-      event.preventDefault();
+      if (event.type === 'wheel') event.preventDefault();
       open();
     } else if (canExitUpward() && delta < -threshold) {
-      event.preventDefault();
+      if (event.type === 'wheel') event.preventDefault();
       close();
     }
   }
@@ -43,6 +43,6 @@ export function initOverlayGestures({ isBusy, isOpen, canExitUpward, open, close
       const currentY = event.touches[0]?.clientY ?? touchStartY;
       handle(touchStartY - currentY, TOUCH_THRESHOLD, event);
     },
-    { passive: false },
+    { passive: true },
   );
 }

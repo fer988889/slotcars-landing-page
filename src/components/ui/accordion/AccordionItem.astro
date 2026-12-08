@@ -1,0 +1,126 @@
+---
+interface Props {
+  open?: boolean;
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** Lado del ícono +/× respecto del título. */
+  iconPosition?: 'start' | 'end';
+  class?: string;
+}
+const { open = false, headingLevel = 3, iconPosition = 'end', class: className } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const id = `accordion-${Math.random().toString(36).slice(2, 9)}`;
+---
+<div class:list={['accordion__item', className]} data-accordion-item data-open={open ? '' : undefined}>
+  <Heading class="accordion__heading">
+    <button
+      type="button"
+      class="accordion__trigger"
+      id={`${id}-trigger`}
+      aria-controls={`${id}-panel`}
+      aria-expanded={open ? 'true' : 'false'}
+      data-accordion-trigger
+    >
+      {iconPosition === 'start' && <span class="accordion__icon" aria-hidden="true"></span>}
+      <span class="accordion__title"><slot name="title" /></span>
+      {iconPosition === 'end' && <span class="accordion__icon" aria-hidden="true"></span>}
+    </button>
+  </Heading>
+  <div
+    class="accordion__panel"
+    id={`${id}-panel`}
+    role="region"
+    aria-labelledby={`${id}-trigger`}
+    data-accordion-panel
+  >
+    <div class="accordion__content">
+      <slot />
+    </div>
+  </div>
+</div>
+<style>
+  .accordion__item {
+    background: var(--accordion-item-bg, transparent);
+    border: var(--accordion-item-border, 0);
+    border-radius: var(--accordion-item-radius, 0);
+    padding: var(--accordion-item-padding, 0);
+  }
+  .accordion__heading {
+    margin: 0;
+    font: inherit;
+  }
+  .accordion__trigger {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: var(--accordion-align, start);
+    gap: .6em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .accordion__trigger:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  .accordion__title {
+    min-width: 0;
+  }
+  .accordion__icon {
+    position: relative;
+    flex: none;
+    width: var(--accordion-icon-size, .7em);
+    height: var(--accordion-icon-size, .7em);
+    color: var(--accordion-icon-color, var(--accent));
+    transition: transform var(--accordion-duration, 200ms) cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .accordion__icon::before,
+  .accordion__icon::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .accordion__icon::after {
+    transform: rotate(90deg);
+  }
+  [data-open] > .accordion__heading .accordion__icon {
+    transform: rotate(45deg);
+  }
+  .accordion__trigger:active .accordion__icon {
+    scale: .85;
+  }
+  .accordion__panel {
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      height var(--accordion-duration, 200ms) cubic-bezier(0.23, 1, 0.32, 1),
+      opacity var(--accordion-duration, 200ms) cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-open] > .accordion__panel {
+    opacity: 1;
+  }
+  .accordion__content {
+    padding-top: var(--accordion-content-gap, .6rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .accordion__icon,
+    .accordion__panel {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,95 @@
+---
+interface Props {
+  href?: string;
+  size?: 'md' | 'lg';
+  arrow?: boolean;
+  glow?: boolean;
+  class?: string;
+  style?: string;
+  target?: string;
+  rel?: string;
+  [attribute: `data-${string}`]: unknown;
+  [attribute: `aria-${string}`]: unknown;
+}
+
+const { href, size = 'lg', arrow = true, glow = false, class: className, ...attributes } = Astro.props;
+const classes = ['cta-button', `cta-button--${size}`, { 'cta-button--glow': glow }, className];
+const arrowSize = size === 'md' ? 14 : 16;
+---
+{href ? (
+  <a href={href} class:list={classes} {...attributes}>
+    <slot />
+    {arrow && (
+      <svg viewBox="0 0 24 24" width={arrowSize} height={arrowSize} aria-hidden="true">
+        <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    )}
+  </a>
+) : (
+  <button type="button" class:list={classes} {...attributes}>
+    <slot />
+    {arrow && (
+      <svg viewBox="0 0 24 24" width={arrowSize} height={arrowSize} aria-hidden="true">
+        <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    )}
+  </button>
+)}
+<style>
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-width: var(--cta-min-width, 0);
+    padding: .9rem 2rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-shadow: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+  }
+  .cta-button--md {
+    gap: .45rem;
+    padding: .6rem 1.3rem;
+    font-size: .85rem;
+  }
+  .cta-button--glow {
+    box-shadow: 0 0 1.75rem color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .cta-button svg {
+    flex: none;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .cta-button:active {
+    transform: scale(.97);
+  }
+  .cta-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cta-button:hover {
+      background: color-mix(in srgb, var(--accent) 85%, white);
+    }
+    .cta-button:hover svg {
+      transform: translateX(3px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta-button,
+    .cta-button svg {
+      transition: background-color 160ms ease;
+    }
+  }
+</style>
