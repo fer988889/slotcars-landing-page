@@ -78,21 +78,19 @@ export function initOverlayBackgrounds() {
 const splitWords = (el: HTMLElement) =>
   SplitText.create(el, { type: 'words', wordsClass: 'overlay-char', mask: 'words' }).words as HTMLElement[];
 
-/** Envuelve una pieza entera (ícono, eyebrow, subtítulo, botón) en una máscara para que entre igual que el texto. */
 function maskPiece(el: HTMLElement): HTMLElement {
   const mask = document.createElement('span');
+  const mover = document.createElement('span');
   mask.className = 'overlay-piece-mask';
+  mover.className = 'overlay-piece';
   el.parentNode?.insertBefore(mask, el);
-  mask.appendChild(el);
-  return el;
+  mask.appendChild(mover);
+  mover.appendChild(el);
+  return mover;
 }
 
 const find = (selector: string, scope: ParentNode = document) => scope.querySelector<HTMLElement>(selector);
 
-/**
- * Mobile: entran todas las piezas del panel, en orden de lectura: eyebrow, subtítulo,
- * y en cada ítem del acordeón el ícono seguido del título (por palabras), y al final el botón.
- */
 function splitMobilePieces(): HTMLElement[] {
   const pieces: HTMLElement[] = [];
   const eyebrow = find(SELECTORS.overlayEyebrow);
@@ -100,7 +98,6 @@ function splitMobilePieces(): HTMLElement[] {
   const cta = find(SELECTORS.overlayCta);
 
   if (eyebrow) pieces.push(maskPiece(eyebrow));
-  // Entero y no por líneas: si la fuente aún no cargó, el corte en líneas queda mal.
   if (intro) pieces.push(maskPiece(intro));
   gsap.utils.toArray<HTMLElement>(SELECTORS.overlayAccordionItems).forEach((item) => {
     const icon = find(SELECTORS.overlayAccordionIcon, item);
@@ -115,12 +112,6 @@ function splitMobilePieces(): HTMLElement[] {
   return pieces;
 }
 
-/**
- * Piezas que entran con el efecto de subida al abrir el panel.
- * Escritorio: una máscara por letra en los links (~50).
- * Táctil: palabras y piezas enteras (~12). Cada máscara recorta su propia capa
- * y en el celular muchas a la vez bajan los FPS justo después de la cortina.
- */
 export function splitLinkText(): HTMLElement[] {
   if (!canHover) return splitMobilePieces();
   return gsap.utils.toArray<HTMLElement>(SELECTORS.overlayNavLinkText).flatMap((el) => {
