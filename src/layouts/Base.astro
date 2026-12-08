@@ -113,8 +113,8 @@ const { title, description, intro = true } = Astro.props;
   html.lenis, html.lenis body { height: auto; }
   html.lenis-stopped { overflow: hidden; }
   html.is-loading, html.is-loading body { overflow: hidden; touch-action: none; }
-  html { scrollbar-width: none; }
-  html::-webkit-scrollbar { display: none; }
+  html, body { scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
   body { background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; overflow-x: hidden; }
   #intro-loader { position: fixed; inset: 0; z-index: 9999; background: #000; transition: opacity .25s ease-out; }
   @media (max-width: 768px) { #intro-loader { display: none; } }
