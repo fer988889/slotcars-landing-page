@@ -1,16 +1,21 @@
-import Lenis from 'lenis';
-import { initVideoStory } from './video-story/story';
-import { prefersReducedMotion } from './video-story/motion';
+import { SELECTORS } from './core/selectors';
+import { createScroll } from './core/scroll';
+import { initAnchorNavigation } from './features/anchor-navigation';
+import { initServicesOverlay } from './features/services-overlay';
+import { initHowItWorksReveal } from './features/how-it-works-reveal';
+import { initTestimonialsScroll } from './features/testimonials-scroll';
+import { playHeroEntrance } from './features/hero-entrance';
+import { initParallax } from './features/parallax';
+import { initSectionSync } from './features/section-sync';
 
-history.scrollRestoration = 'manual';
-window.scrollTo(0, 0);
+const scroll = createScroll();
 
-const scroll = new Lenis({ autoRaf: true, smoothWheel: !prefersReducedMotion() });
+initSectionSync();
+playHeroEntrance();
+initParallax();
+initHowItWorksReveal();
 
-initVideoStory({ scroll }).finally(() => {
-  document.documentElement.classList.remove('is-loading');
-  const page = window as Window & { __pendingLink?: HTMLAnchorElement };
-  const link = page.__pendingLink;
-  page.__pendingLink = undefined;
-  link?.click();
-});
+const overlay = initServicesOverlay({ scroll, playHeroEntrance });
+initAnchorNavigation((id) => overlay?.jumpTo(id));
+
+initTestimonialsScroll(document.querySelector<HTMLElement>(SELECTORS.overlay));

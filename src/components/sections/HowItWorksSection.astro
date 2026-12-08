@@ -1,0 +1,64 @@
+---
+import Eyebrow from '../ui/Eyebrow.astro';
+import ParallaxBand from '../ui/ParallaxBand.astro';
+import { MEDIA } from '../../config/media';
+import { SECTION } from '../../config/sections';
+---
+<ParallaxBand id={SECTION.howItWorks} variant="curve" image={MEDIA.howItWorksBackground}>
+  <div class="curve-stage" data-parallax-fg>
+    <div class="curve-copy" data-how-it-works-reveal>
+      <Eyebrow>Cómo funciona</Eyebrow>
+      <h2 class="curve-title">
+        Cada curva<br /><em>se corre al límite</em>
+      </h2>
+      <p class="curve-lead">
+        Espacio de prueba para evaluar la profundidad parallax entre el plano oscuro del fondo y la pista con pianos.
+      </p>
+    </div>
+  </div>
+</ParallaxBand>
+
+<style>
+  .curve-stage {
+    position: relative;
+    z-index: 1;
+    padding: calc(4rem + 12svh) 7vw 14svh;
+    max-width: 44rem;
+  }
+
+  .curve-title {
+    margin: 0 0 1.1rem;
+    font-family: 'Barlow', system-ui, sans-serif;
+    font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: .94;
+    letter-spacing: -.03em;
+    transform: skewX(-4deg) scaleY(.94);
+    transform-origin: left center;
+    color: #fff;
+    text-shadow: 0 6px 28px rgb(0 0 0 / .7);
+  }
+
+  .curve-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .curve-lead {
+    margin: 0;
+    max-width: 40ch;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+    line-height: 1.4;
+    letter-spacing: .04em;
+    color: #d6d9e2;
+    text-shadow: 0 2px 12px rgb(0 0 0 / .85);
+  }
+
+  @media (max-width: 640px) {
+    .curve-stage {
+      padding-top: calc(4rem + 8svh);
+    }
+  }
+</style>

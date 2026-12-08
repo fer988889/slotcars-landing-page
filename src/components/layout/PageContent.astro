@@ -1,0 +1,18 @@
+<div class="page-content">
+  <main class="sketch">
+    <slot />
+  </main>
+</div>
+
+<style>
+  .page-content {
+    position: relative;
+    z-index: 1;
+    will-change: transform;
+  }
+
+  .sketch {
+    position: relative;
+    background: var(--bg);
+  }
+</style>

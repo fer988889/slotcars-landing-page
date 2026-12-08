@@ -1,0 +1,26 @@
+---
+interface Props {
+  gap?: string;
+  class?: string;
+}
+
+const { gap, class: className } = Astro.props;
+---
+<span class:list={['eyebrow', className]} style={gap ? `--eyebrow-gap: ${gap}` : undefined}><slot /></span>
+
+<style>
+  .eyebrow {
+    display: inline-block;
+    margin-bottom: var(--eyebrow-gap, .9rem);
+    padding: .3rem .8rem;
+    border: 1px solid rgb(227 20 28 / .5);
+    border-radius: 999px;
+    background: rgb(227 20 28 / .12);
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #ff6b71;
+  }
+</style>
