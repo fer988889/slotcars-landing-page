@@ -6,6 +6,7 @@ import { state } from '../../core/state';
 import type { ScrollControllers } from '../../core/scroll';
 import { SECTION, type SectionId } from '../../../config/sections';
 import { playTestimonialsHeaderEntrance } from '../testimonials-scroll';
+import { collapseAccordions } from '../accordion';
 import { initOverlayBackgrounds, splitLinkText } from './backgrounds';
 import { initOverlayGestures } from './gestures';
 import { createOverlayTimeline } from './timeline';
@@ -14,6 +15,7 @@ const COOLDOWN_MS = 900;
 const JUMP_COOLDOWN_MS = 1100;
 const TOP_DWELL_MS = 220;
 const TOP_TOLERANCE = 4;
+const RESIZE_REFRESH_DELAY_MS = 150;
 
 type PageSectionId = typeof SECTION.hero | typeof SECTION.howItWorks;
 
@@ -80,6 +82,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
       overlay.style.overflowY = 'hidden';
       overlay.setAttribute('aria-hidden', 'true');
       gsap.set(page, { clearProps: 'transform,transformOrigin' });
+      collapseAccordions(overlay);
       overlayScroll?.stop();
       pageScroll.start();
       ScrollTrigger.update();
@@ -88,6 +91,21 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
       callback?.();
     },
   });
+
+  const overlayContent = overlay.querySelector<HTMLElement>(SELECTORS.overlayContent);
+  if (overlayContent && 'ResizeObserver' in window) {
+    let lastHeight = overlayContent.offsetHeight;
+    let refreshTimer = 0;
+    new ResizeObserver(() => {
+      const height = overlayContent.offsetHeight;
+      if (height === lastHeight) return;
+      lastHeight = height;
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        if (state.isOverlayOpen) ScrollTrigger.refresh();
+      }, RESIZE_REFRESH_DELAY_MS);
+    }).observe(overlayContent);
+  }
 
   overlay.addEventListener('scroll', () => {
     if (!state.isOverlayOpen || !testimonials) return;
@@ -165,6 +183,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
 
     syncPageTransformOrigin();
     emitSectionChange(state.currentSectionId);
+    collapseAccordions(overlay, { animate: true });
     timeline.reverse();
   };
 

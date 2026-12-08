@@ -1,6 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import Eyebrow from '../ui/Eyebrow.astro';
+import Accordion from '../ui/accordion/Accordion.astro';
+import AccordionItem from '../ui/accordion/AccordionItem.astro';
+import CtaButton from '../ui/CtaButton.astro';
 import { MEDIA } from '../../config/media';
 import { SECTION } from '../../config/sections';
 
@@ -54,7 +57,9 @@ const details = [base, ...events];
         <div class="menu-overlay__links">
           <Eyebrow gap="0">Elegí tu evento</Eyebrow>
 
-          <nav class="menu-overlay__main" aria-label="Tipos de evento">
+          <p class="menu-overlay__intro">{base.text}</p>
+
+          <nav class="menu-overlay__main menu-overlay__nav" aria-label="Tipos de evento">
             <ul>
               {events.map(({ title }) => (
                 <li><a href={`#${SECTION.contactForm}`} data-text-anim>{title}</a></li>
@@ -62,7 +67,18 @@ const details = [base, ...events];
             </ul>
           </nav>
 
-          <a class="btn menu-overlay__cta" href={`#${SECTION.contactForm}`}>Agendar reunión</a>
+          <div class="menu-overlay__main menu-overlay__accordion">
+            <Accordion>
+              {events.map(({ title, text }) => (
+                <AccordionItem iconPosition="start">
+                  <span slot="title" class="menu-overlay__accordion-title" data-text-anim>{title}</span>
+                  <p class="menu-overlay__accordion-text">{text}</p>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+
+          <CtaButton href={`#${SECTION.contactForm}`} class="menu-overlay__cta">Agendar reunión</CtaButton>
         </div>
 
         <div class="menu-overlay__details" aria-live="polite">
@@ -84,7 +100,6 @@ const details = [base, ...events];
   .menu-overlay {
     position: fixed;
     inset: 4rem 0 0 0;
-    height: calc(100svh - 4rem);
     width: 100vw;
     z-index: 8;
     visibility: hidden;
@@ -92,6 +107,7 @@ const details = [base, ...events];
     overflow-x: hidden;
     overflow-y: hidden;
     scrollbar-width: none;
+    overscroll-behavior: contain;
     background: var(--bg);
     clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
   }
@@ -108,6 +124,7 @@ const details = [base, ...events];
   .s3-stage {
     position: relative;
     height: calc(100svh - 4rem);
+    height: calc(100dvh - 4rem);
     overflow: hidden;
   }
 
@@ -214,9 +231,18 @@ const details = [base, ...events];
     text-transform: uppercase;
   }
 
-  .menu-overlay__main :global(.overlay-char-mask) {
+  .menu-overlay__links :global(.overlay-char-mask) {
     padding: .12em .14em .16em;
     margin: -.12em -.14em -.16em;
+  }
+
+  .menu-overlay__links :global(.overlay-piece-mask) {
+    display: inline-flex;
+    flex: none;
+    vertical-align: top;
+    overflow: hidden;
+    padding: .35em;
+    margin: -.35em;
   }
 
   .menu-overlay__main li {
@@ -253,22 +279,6 @@ const details = [base, ...events];
     letter-spacing: .16em;
     text-transform: uppercase;
     color: #9a9ca6;
-  }
-
-  .menu-overlay__cta {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
-  }
-
-  .menu-overlay__cta:active {
-    transform: scale(.97);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .menu-overlay__cta:hover {
-      background: color-mix(in srgb, var(--accent) 85%, white);
-    }
   }
 
   .menu-overlay__details {
@@ -329,6 +339,16 @@ const details = [base, ...events];
     }
   }
 
+  @media (pointer: coarse) {
+    .menu-overlay__links {
+      backdrop-filter: none;
+      background: rgb(11 13 20 / .72);
+    }
+    #menu-toggle {
+      backdrop-filter: none;
+    }
+  }
+
   @media (max-width: 900px) {
     .menu-overlay__links {
       width: 100%;
@@ -338,6 +358,80 @@ const details = [base, ...events];
 
     .menu-overlay__details {
       display: none;
+    }
+  }
+
+  .menu-overlay__intro,
+  .menu-overlay__accordion {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    .menu-overlay__nav {
+      display: none;
+    }
+    .s3-stage {
+      height: auto;
+      min-height: calc(100svh - 4rem);
+      min-height: calc(100dvh - 4rem);
+    }
+    .menu-overlay__content,
+    .menu-overlay__links {
+      height: auto;
+      min-height: inherit;
+    }
+    .menu-overlay__intro {
+      display: block;
+      margin: 0;
+      max-width: 34ch;
+      font-family: 'Barlow Condensed', system-ui, sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      letter-spacing: .03em;
+      color: #c9ccd4;
+      text-shadow: 0 2px 14px rgb(0 0 0 / .85);
+    }
+    .menu-overlay__accordion {
+      display: block;
+      width: 100%;
+      max-width: 30rem;
+      --accordion-gap: 1.1rem;
+      --accordion-align: center;
+      --accordion-content-gap: .75rem;
+      --accordion-icon-size: .55em;
+    }
+
+    .menu-overlay__accordion :global(.accordion__trigger) {
+      display: block;
+      text-align: center;
+      text-wrap: balance;
+    }
+    .menu-overlay__accordion :global(.accordion__title) {
+      display: inline;
+    }
+    .menu-overlay__accordion :global(.accordion__icon) {
+      display: inline-block;
+      vertical-align: middle;
+      margin-inline-end: .45em;
+    }
+    .menu-overlay__accordion :global(.overlay-piece-mask) {
+      vertical-align: middle;
+    }
+   
+    .menu-overlay__accordion-title :global(.overlay-char-mask) {
+      transform: skewX(-4deg);
+    }
+    .menu-overlay__accordion-text {
+      margin: 0 auto;
+      max-width: 34ch;
+      font-family: 'Barlow Condensed', system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: .03em;
+      text-transform: none;
+      color: #e2e4e9;
+      text-shadow: 0 2px 14px rgb(0 0 0 / .85);
     }
   }
 </style>

@@ -1,6 +1,9 @@
 import { gsap } from '../../core/gsap';
-import { reducedMotion } from '../../core/motion';
+import { canHover, reducedMotion } from '../../core/motion';
 import { SELECTORS } from '../../core/selectors';
+// Mobile anima ~12 piezas (eyebrow, subtítulo, íconos, palabras, botón) en vez de ~50 letras:
+// más espacio entre cada una para que se lea como una cascada.
+const LINK_STAGGER = canHover ? 0.01 : 0.05;
 
 interface OverlayTimelineOptions {
   overlay: HTMLElement;
@@ -67,7 +70,7 @@ export function createOverlayTimeline({
     .fromTo(
       chars,
       { yPercent: -200 },
-      { yPercent: 0, ease: 'power2.inOut', duration: 0.5, stagger: 0.01 },
+      { yPercent: 0, ease: 'power2.inOut', duration: 0.5, stagger: LINK_STAGGER },
       0.2,
     )
     .fromTo(

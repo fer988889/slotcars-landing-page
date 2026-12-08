@@ -6,6 +6,7 @@ import { SECTION_CHANGE_EVENT } from '../../config/sections';
 
 const VIDEO_PRELOAD_MARGIN = '100% 0px';
 const VIDEO_PAUSE_DELAY_MS = 900;
+const SCRUB = window.matchMedia('(pointer: coarse)').matches ? 0.3 : 1.2;
 
 export function playTestimonialsHeaderEntrance() {
   if (reducedMotion) return;
@@ -35,7 +36,7 @@ function initHeaderFold(scroller: HTMLElement) {
       trigger: SELECTORS.testimonialsHeader,
       start: 'top top',
       end: 'top+=400 top',
-      scrub: 1.2,
+      scrub: SCRUB,
     },
   });
 
@@ -71,10 +72,10 @@ function initVideoExpand(scroller: HTMLElement, video: HTMLVideoElement) {
         trigger: SELECTORS.testimonialsScroll,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 1.2,
+        scrub: SCRUB,
       },
     })
-    .to(box, { width: '90vw', height: '84vh', borderRadius: '0px', ease: 'expo.out', duration: 0.5 }, 0)
+    .to(box, { width: '90vw', height: '84svh', borderRadius: '0px', ease: 'expo.out', duration: 0.5 }, 0)
     .to(video, { scale: 1.1, ease: 'expo.out', duration: 0.5 }, 0)
     .to(dark, { backgroundColor: 'rgba(0, 0, 0, 0.45)', ease: 'power3.inOut', duration: 0.5 }, 0)
     .to(overlay, { clipPath: 'inset(0% 0 0 0)', backdropFilter: 'blur(8px)', ease: 'expo.out', duration: 0.3 }, 0.4)

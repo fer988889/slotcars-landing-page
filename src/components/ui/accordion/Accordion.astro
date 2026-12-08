@@ -1,0 +1,29 @@
+---
+interface Props {
+  variant?: 'plain' | 'card';
+  single?: boolean;
+  class?: string;
+}
+const { variant = 'plain', single = true, class: className } = Astro.props;
+---
+<div class:list={['accordion', `accordion--${variant}`, className]} data-accordion data-single={String(single)}>
+  <slot />
+</div>
+<script>
+  import { initAccordions } from '../../../scripts/features/accordion';
+  initAccordions();
+</script>
+<style>
+  .accordion {
+    display: grid;
+    gap: var(--accordion-gap, 0);
+  }
+  .accordion--card {
+    --accordion-gap: .75rem;
+    --accordion-item-bg: var(--surface);
+    --accordion-item-border: 1px solid rgb(255 255 255 / .08);
+    --accordion-item-radius: 12px;
+    --accordion-item-padding: 1rem 1.25rem;
+    --accordion-content-gap: .75rem;
+  }
+</style>

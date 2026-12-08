@@ -31,6 +31,13 @@ export const SELECTORS = {
   overlayBgImages: '.menu-overlay__bg-img img',
   overlayDetails: '.menu-overlay__detail',
   overlayLinkText: '[data-text-anim]',
+  overlayAccordion: '.menu-overlay__accordion',
+  overlayNavLinkText: '.menu-overlay__nav [data-text-anim]',
+  overlayEyebrow: '.menu-overlay__links > .eyebrow',
+  overlayIntro: '.menu-overlay__intro',
+  overlayAccordionItems: '.menu-overlay__accordion [data-accordion-item]',
+  overlayAccordionIcon: '.accordion__icon',
+  overlayCta: '.menu-overlay__cta',
 
   // sections/TestimonialsSection.astro
   testimonialsHeader: '.s4-header',
