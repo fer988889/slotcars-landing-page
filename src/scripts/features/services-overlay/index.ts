@@ -1,7 +1,7 @@
 import { gsap, ScrollTrigger } from '../../core/gsap';
 import { reducedMotion } from '../../core/motion';
 import { SELECTORS } from '../../core/selectors';
-import { emitSectionChange } from '../../core/events';
+import { emitOverlayEvent, emitSectionChange, OVERLAY_EVENT } from '../../core/events';
 import { state } from '../../core/state';
 import type { ScrollControllers } from '../../core/scroll';
 import { SECTION, type SectionId } from '../../../config/sections';
@@ -17,13 +17,19 @@ const TOP_TOLERANCE = 4;
 
 type PageSectionId = typeof SECTION.hero | typeof SECTION.howItWorks;
 
-export interface ServicesOverlayController {
-  jumpTo: (id: SectionId) => void;
-}
-
 interface Options {
   scroll: ScrollControllers;
   playHeroEntrance: () => void;
+}
+
+const layoutTop = (element: HTMLElement) => {
+  let top = 0;
+  for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop;
+  return top;
+};
+
+export interface ServicesOverlayController {
+  jumpTo: (id: SectionId) => void;
 }
 
 export function initServicesOverlay({ scroll, playHeroEntrance }: Options): ServicesOverlayController | null {
@@ -60,6 +66,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     background,
     chars,
     onComplete: () => {
+      emitOverlayEvent(OVERLAY_EVENT.opened);
       overlay.style.pointerEvents = 'auto';
       overlay.style.overflowY = 'auto';
       overlayScroll?.resize();
@@ -67,6 +74,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
       ScrollTrigger.refresh();
     },
     onReverseComplete: () => {
+      emitOverlayEvent(OVERLAY_EVENT.closed);
       overlay.style.pointerEvents = 'none';
       overlay.style.visibility = 'hidden';
       overlay.style.overflowY = 'hidden';
@@ -150,7 +158,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     if (targetId) {
       const target = document.querySelector<HTMLElement>(`#${targetId}`);
       if (target) {
-        pageScroll.scrollTo(target, { immediate: true, force: true });
+        pageScroll.scrollTo(layoutTop(target), { immediate: true, force: true });
         state.currentSectionId = targetId;
       }
     }

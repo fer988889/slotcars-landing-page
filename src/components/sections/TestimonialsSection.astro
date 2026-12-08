@@ -7,11 +7,11 @@ import { MEDIA } from '../../config/media';
 <section id={SECTION.testimonials} class="section-4" data-section={SECTION.testimonials}>
   <div class="s4-header">
     <div class="s4-header-bg" aria-hidden="true">
-      <Image src={MEDIA.howItWorksBackground} inferSize alt="" widths={[768, 1024, 1440]} sizes="100vw" loading="lazy" decoding="async" draggable="false" />
+      <Image src={MEDIA.testimonialsBg} inferSize alt="" widths={[768, 1024, 1440]} sizes="100vw" loading="lazy" decoding="async" draggable="false" />
     </div>
     <div class="s4-header-content">
       <Eyebrow gap="1.25rem">Testimonios</Eyebrow>
-      <h2 class="s4-title">VIVÍ LA PISTA<br /><em>EN VIVO</em></h2>
+      <h2 class="s4-title"><span class="s4-title__skew">VIVÍ LA PISTA<br /><em>EN VIVO</em></span></h2>
       <p class="s4-subtitle">Autos, obstáculos y toda la energía de un evento real.</p>
       <p class="s4-credits">ANTEL ARENA · FORMATO PRO</p>
     </div>
@@ -20,15 +20,14 @@ import { MEDIA } from '../../config/media';
   <div class="s4-scroll-container">
     <div class="s4-video-wrapper">
       <div class="s4-stage-bg" aria-hidden="true">
-        <Image src={MEDIA.howItWorksBackground} inferSize alt="" widths={[768, 1024, 1440]} sizes="100vw" loading="lazy" decoding="async" draggable="false" />
+        <Image src={MEDIA.testimonialsBg} inferSize alt="" widths={[768, 1024, 1440]} sizes="100vw" loading="lazy" decoding="async" draggable="false" />
       </div>
 
       <div id="s4-video-container">
-        <video id="s4-video" src={MEDIA.slotVideo} autoplay muted loop playsinline preload="metadata"></video>
+        <video id="s4-video" data-src={MEDIA.slotVideo} muted loop playsinline preload="none"></video>
         <div class="s4-dark-overlay" aria-hidden="true"></div>
 
         <div class="s4-video-overlay">
-          <Image src={MEDIA.howItWorksBackground} inferSize alt="" class="s4-overlay-img" widths={[768, 1024, 1440]} sizes="90vw" loading="lazy" decoding="async" draggable="false" aria-hidden="true" />
           <span class="s4-caption">En pista · Antel Arena</span>
           <div class="s4-overlay-content">
             <h3>Adrenalina en cada vuelta</h3>
@@ -113,9 +112,13 @@ import { MEDIA } from '../../config/media';
     font-style: italic;
     line-height: .94;
     letter-spacing: -.03em;
-    transform: skewX(-4deg);
     color: #fff;
     text-shadow: 0 6px 28px rgb(0 0 0 / .65);
+  }
+
+  .s4-title__skew {
+    display: inline-block;
+    transform: skewX(-4deg);
   }
 
   .s4-title em {

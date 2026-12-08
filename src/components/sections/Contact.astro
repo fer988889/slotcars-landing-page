@@ -1,6 +1,6 @@
 ---
-import { assetUrl } from '../../lib/assets';
-const bg = assetUrl('contact background image.jpeg').replace(/ /g, '%20');
+import { MEDIA } from '../../config/media';
+const bg = MEDIA.contactBackgroundImage
 const whatsapp = 'https://wa.me/5490000000000?text=' + encodeURIComponent('Hola! Quiero cotizar un evento con Slotcars.');
 ---
 <section class="contact" id="contacto" aria-labelledby="contact-title">
