@@ -4,21 +4,28 @@ import Eyebrow from '../ui/Eyebrow.astro';
 import { MEDIA } from '../../config/media';
 import { SECTION } from '../../config/sections';
 
-const contactLinks = [
-  { href: '#contacto-reservar', label: 'RESERVAR FECHA' },
-  { href: '#contacto-eventos', label: 'EVENTOS PRIVADOS' },
-  { href: '#contacto-corporativos', label: 'CORPORATIVOS' },
+const base = {
+  title: 'Base del servicio',
+  text: 'Estructura y pista según la propuesta acordada, operación durante el evento y coordinación previa para adaptar el montaje al espacio.',
+  image: MEDIA.otherSectionBackground,
+};
+
+const events = [
+  {
+    title: 'empresas / activaciones',
+    text: 'Dinámicas orientadas a integración de equipos, pausas activas o acciones en eventos, con flexibilidad para que la marca o agencia gestione su propia activación o registro en el espacio acordado (manteniendo nosotros el foco en la operación de la pista).',
+    image: MEDIA.heroBackground,
+  },
+  {
+    title: 'eventos privados / cumpleaños',
+    text: 'Una propuesta dinámica, entretenida y adaptable a distintos grupos de edades.',
+    image: MEDIA.howItWorksBackground,
+  },
 ];
 
-/** Fondo en reposo + uno por enlace (aparece al hacer hover). */
-const backgrounds = [
-  MEDIA.otherSectionBackground,
-  MEDIA.heroBackground,
-  MEDIA.howItWorksBackground,
-  MEDIA.otherSectionBackground,
-];
+const details = [base, ...events];
 ---
-<section id={SECTION.services} class="menu-overlay" aria-label="Qué hacemos y siguientes" aria-hidden="true">
+<section id={SECTION.services} class="menu-overlay" aria-label="Elegí tu evento y siguientes" aria-hidden="true">
   <div class="overlay-scroll-content">
     <div class="s3-stage">
       <button style="opacity: 0;" id="menu-toggle" type="button" aria-label="Cerrar sección">
@@ -28,9 +35,9 @@ const backgrounds = [
 
       <div class="menu-overlay__bg-container" aria-hidden="true">
         <div class="menu-overlay__bg-img">
-          {backgrounds.map((src, index) => (
+          {details.map(({ image }, index) => (
             <Image
-              src={src}
+              src={image}
               inferSize
               alt=""
               widths={[960, 1440]}
@@ -45,23 +52,26 @@ const backgrounds = [
 
       <div class="menu-overlay__content">
         <div class="menu-overlay__links">
-          <Eyebrow gap="0">Qué hacemos</Eyebrow>
+          <Eyebrow gap="0">Elegí tu evento</Eyebrow>
 
-          <nav class="menu-overlay__main" aria-label="Opciones de contacto">
+          <nav class="menu-overlay__main" aria-label="Tipos de evento">
             <ul>
-              {contactLinks.map(({ href, label }) => (
-                <li><a href={href} data-text-anim>{label}</a></li>
+              {events.map(({ title }) => (
+                <li><a href={`#${SECTION.contactForm}`} data-text-anim>{title}</a></li>
               ))}
             </ul>
           </nav>
 
-          <div class="menu-overlay__socials">
-            <ul>
-              <li><a href="https://wa.me/" target="_blank" rel="noreferrer">WhatsApp</a></li>
-              <li><a href="#" rel="noreferrer">Instagram</a></li>
-              <li><a href="mailto:hola@slotcarsuy.com">hola@slotcarsuy.com</a></li>
-            </ul>
-          </div>
+          <a class="btn menu-overlay__cta" href={`#${SECTION.contactForm}`}>Agendar reunión</a>
+        </div>
+
+        <div class="menu-overlay__details" aria-live="polite">
+          {details.map(({ title, text }, index) => (
+            <article class:list={['menu-overlay__detail', { 'is-active': index === 0 }]}>
+              <h3>{index !== 0 && 'Para '}{title}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
         </div>
       </div>
     </div>
@@ -170,8 +180,8 @@ const backgrounds = [
 
   .menu-overlay__links {
     background: rgb(11 13 20 / .52);
-    backdrop-filter: blur(44px);
-    -webkit-backdrop-filter: blur(44px);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-right: 1px solid rgb(255 255 255 / .08);
     width: 50%;
     height: 100%;
@@ -199,9 +209,15 @@ const backgrounds = [
     font-family: 'Barlow', system-ui, sans-serif;
     font-weight: 900;
     font-style: italic;
-    font-size: clamp(2.1rem, 4.4vw, 4.6rem);
+    font-size: clamp(1.5rem, 2.4vw, 2.5rem);
     line-height: .94;
     letter-spacing: -.03em;
+    text-transform: uppercase;
+  }
+
+  .menu-overlay__main :global(.overlay-char-mask) {
+    padding: .12em .14em .16em;
+    margin: -.12em -.14em -.16em;
   }
 
   .menu-overlay__main li {
@@ -228,29 +244,89 @@ const backgrounds = [
     }
   }
 
-  .menu-overlay__socials ul {
-    list-style: none;
-    padding: 0;
+  .menu-overlay__base {
     margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .9rem 1.4rem;
-    color: #e2e4e9;
-    font-family: 'Barlow Condensed', system-ui, sans-serif;
-    font-size: clamp(1rem, .55vw + .88rem, 1.35rem);
-    font-weight: 600;
-    letter-spacing: .04em;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / .14);
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #9a9ca6;
   }
 
-  .menu-overlay__socials a {
-    text-decoration: none;
-    transition: color 160ms ease;
+  .menu-overlay__cta {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+  }
+
+  .menu-overlay__cta:active {
+    transform: scale(.97);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .menu-overlay__socials a:hover {
-      color: #fff;
+    .menu-overlay__cta:hover {
+      background: color-mix(in srgb, var(--accent) 85%, white);
+    }
+  }
+
+  .menu-overlay__details {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 50%;
+    display: grid;
+    align-content: center;
+    justify-content: center;
+    padding: 0 5vw;
+    background: radial-gradient(ellipse 70% 55% at 50% 50%, rgb(11 13 20 / .7) 0%, rgb(11 13 20 / .35) 55%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .menu-overlay__detail {
+    grid-area: 1 / 1;
+    max-width: 40rem;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 250ms ease-out, transform 250ms ease-out;
+  }
+
+  .menu-overlay__detail.is-active {
+    opacity: 1;
+    transform: none;
+  }
+
+  .menu-overlay__detail h3 {
+    margin: 0 0 .9rem;
+    font-family: 'Barlow', system-ui, sans-serif;
+    font-size: clamp(1.4rem, 1.9vw, 2rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: .96;
+    letter-spacing: -.02em;
+    text-transform: uppercase;
+    transform: skewX(-4deg);
+    color: #fff;
+    text-shadow: 0 4px 24px rgb(0 0 0 / .7);
+  }
+
+  .menu-overlay__detail p {
+    margin: 0;
+    max-width: 44ch;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: clamp(1rem, 1.15vw, 1.2rem);
+    line-height: 1.45;
+    letter-spacing: .03em;
+    color: #e2e4e9;
+    text-shadow: 0 2px 14px rgb(0 0 0 / .85);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-overlay__detail {
+      transform: none;
     }
   }
 
@@ -259,6 +335,10 @@ const backgrounds = [
       width: 100%;
       border-right: 0;
       padding: 4.5rem 6vw 3rem;
+    }
+
+    .menu-overlay__details {
+      display: none;
     }
   }
 </style>

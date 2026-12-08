@@ -1,6 +1,7 @@
 ---
 import type { BaseProps } from '../types/layout';
 import { assetUrl } from '../lib/assets';
+import { MEDIA } from '../config/media';
 
 type Props = BaseProps;
 const { title, description, intro = true } = Astro.props;
@@ -36,7 +37,7 @@ const { title, description, intro = true } = Astro.props;
     {intro && (
     <>
     <div id="intro-loader">
-      <video id="intro-loader-video" data-src={assetUrl('final intro lading page.mp4').replace(/ /g, '%20')} muted playsinline preload="none"></video>
+      <video id="intro-loader-video" data-src={MEDIA.introVideo} muted playsinline preload="none"></video>
       <button type="button" id="intro-skip">Saltar intro</button>
     </div>
     <script is:inline>
@@ -67,7 +68,8 @@ const { title, description, intro = true } = Astro.props;
           window.removeEventListener('touchmove', blockWheel, true);
           window.removeEventListener('keydown', blockKeys, true);
           loader.classList.add('is-hidden');
-          setTimeout(function () { loader.remove(); }, 600);
+          document.dispatchEvent(new Event('intro:done'));
+          setTimeout(function () { loader.remove(); }, 300);
         }
         function isPageLoading() {
           return document.documentElement.classList.contains('is-loading');
@@ -81,6 +83,11 @@ const { title, description, intro = true } = Astro.props;
           requestAnimationFrame(tick);
         }
         skip.addEventListener('click', dismiss);
+        document.addEventListener('DOMContentLoaded', function () {
+          var images = Array.from(document.querySelectorAll('.bg-img--hero, .bg-img--curve'));
+          Promise.all(images.map(function (img) { return img.decode().catch(function () {}); }))
+            .then(function () { skip.classList.add('is-ready'); });
+        });
         video.addEventListener('error', dismiss);
         video.addEventListener('ended', function () { CUT_AT = 0; });
         var started = video.play();
@@ -109,11 +116,12 @@ const { title, description, intro = true } = Astro.props;
   html { scrollbar-width: none; }
   html::-webkit-scrollbar { display: none; }
   body { background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; overflow-x: hidden; }
-  #intro-loader { position: fixed; inset: 0; z-index: 9999; background: #000; transition: opacity .5s ease; }
+  #intro-loader { position: fixed; inset: 0; z-index: 9999; background: #000; transition: opacity .25s ease-out; }
   @media (max-width: 768px) { #intro-loader { display: none; } }
   #intro-loader.is-hidden { opacity: 0; pointer-events: none; }
   #intro-loader video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  #intro-skip { position: absolute; left: 50%; bottom: 3.5rem; transform: translateX(-50%); padding: .9rem 2rem; background: rgb(0 0 0 / .25); color: #fff; border: 1.5px solid #fff; border-radius: 999px; font: inherit; font-size: .85rem; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; box-shadow: 0 0 0 1px rgb(255 255 255 / .15), 0 0 0 3px rgb(255 255 255 / .1), 0 0 0 6px rgb(255 255 255 / .06), 0 0 0 9px rgb(255 255 255 / .03); transition: background .2s; }
+  #intro-skip { position: absolute; left: 50%; bottom: 3.5rem; transform: translateX(-50%); padding: .9rem 2rem; background: rgb(0 0 0 / .25); color: #fff; border: 1.5px solid #fff; border-radius: 999px; font: inherit; font-size: .85rem; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; box-shadow: 0 0 0 1px rgb(255 255 255 / .15), 0 0 0 3px rgb(255 255 255 / .1), 0 0 0 6px rgb(255 255 255 / .06), 0 0 0 9px rgb(255 255 255 / .03); opacity: 0; visibility: hidden; transition: background .2s, opacity .3s ease, visibility .3s; }
+  #intro-skip.is-ready { opacity: 1; visibility: visible; }
   #intro-skip:hover, #intro-skip:focus-visible { background: rgb(255 255 255 / .2); }
   a { color: inherit; }
   h1 { font-size: clamp(2.5rem, 8vw, 6rem); line-height: 1; margin-bottom: 1rem; }

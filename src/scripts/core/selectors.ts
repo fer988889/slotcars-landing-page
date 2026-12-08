@@ -1,4 +1,3 @@
-/** Selectores del DOM que usan los scripts. Cada uno corresponde a un componente. */
 export const SELECTORS = {
   // layout/PageContent.astro
   pageContent: '.page-content',
@@ -16,6 +15,7 @@ export const SELECTORS = {
   heroSub: '[data-hero-sub]',
   heroBottom: '[data-hero-bottom]',
   heroImage: '.bg-img--hero',
+  heroTop: '.hero-top',
 
   // sections/HowItWorksSection.astro
   howItWorksReveal: '[data-how-it-works-reveal]',
@@ -29,6 +29,7 @@ export const SELECTORS = {
   overlayItems: '.menu-overlay__main ul li',
   overlayBgWrap: '.menu-overlay__bg-img',
   overlayBgImages: '.menu-overlay__bg-img img',
+  overlayDetails: '.menu-overlay__detail',
   overlayLinkText: '[data-text-anim]',
 
   // sections/TestimonialsSection.astro

@@ -11,7 +11,7 @@ export type SectionId = (typeof SECTION)[keyof typeof SECTION];
 export const NAV_SECTIONS: { id: SectionId; label: string }[] = [
   { id: SECTION.hero, label: 'Inicio' },
   { id: SECTION.howItWorks, label: 'Cómo funciona' },
-  { id: SECTION.services, label: 'Qué hacemos' },
+  { id: SECTION.services, label: 'Eventos' },
   { id: SECTION.testimonials, label: 'Testimonios' },
 ];
 
