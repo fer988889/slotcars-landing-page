@@ -4,9 +4,9 @@ import { MEDIA } from '../../config/media';
 const bg = MEDIA.contactBackgroundImage
 const whatsapp = 'https://wa.me/5490000000000?text=' + encodeURIComponent('Hola! Quiero cotizar un evento con Slotcars.');
 ---
-<section class="contact" id="contacto" aria-labelledby="contact-title">
-  <img class="contact__bg" src={bg} width="2752" height="1536" alt="" loading="lazy" decoding="async" draggable="false" />
-  <div class="contact__content">
+<section class="contact" id="contacto" aria-labelledby="contact-title" data-parallax-section>
+  <img class="contact__bg" src={bg} width="2752" height="1536" alt="" loading="lazy" decoding="async" draggable="false" data-parallax-bg data-shift="12" />
+  <div class="contact__content" data-parallax-fg>
     <h2 id="contact-title">Hablemos de tu evento</h2>
     <p>Contanos la fecha, el lugar y cuántos van a ir.<br />Te respondemos en el día.</p>
     <CtaButton glow data-calendar-open>Agendar reunión</CtaButton>
@@ -42,6 +42,9 @@ const whatsapp = 'https://wa.me/5490000000000?text=' + encodeURIComponent('Hola!
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     pointer-events: none;
+    top: -14px;
+    height: calc(100% + 28px);
+    will-change: transform;
   }
   .contact__content {
     position: relative;
@@ -61,7 +64,7 @@ const whatsapp = 'https://wa.me/5490000000000?text=' + encodeURIComponent('Hola!
   h2 {
     margin: 0;
     font-family: 'Barlow', system-ui, sans-serif;
-    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    font-size: var(--fs-h2);
     font-weight: 900;
     font-style: italic;
     line-height: .95;
@@ -73,7 +76,7 @@ const whatsapp = 'https://wa.me/5490000000000?text=' + encodeURIComponent('Hola!
   p {
     margin: 1.4rem 0 2rem;
     font-family: 'Barlow Condensed', system-ui, sans-serif;
-    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-size: var(--fs-lead);
     font-weight: 400;
     line-height: 1.35;
     letter-spacing: .05em;
@@ -87,7 +90,7 @@ const whatsapp = 'https://wa.me/5490000000000?text=' + encodeURIComponent('Hola!
     margin-top: 1.5rem;
     padding: .5rem;
     font-family: 'Barlow Condensed', system-ui, sans-serif;
-    font-size: 1.15rem;
+    font-size: var(--fs-body);
     font-weight: 400;
     letter-spacing: .05em;
     color: #fff;
@@ -109,8 +112,10 @@ const whatsapp = 'https://wa.me/5490000000000?text=' + encodeURIComponent('Hola!
     .contact { --focus-x: 50%; }
   }
   @media (max-width: 640px) {
-    h2 { font-size: 11.5vw; }
     .wa { gap: .6rem; }
     .wa__br { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .contact__bg { top: 0; height: 100%; will-change: auto; }
   }
 </style>

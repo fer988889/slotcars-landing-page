@@ -142,7 +142,6 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     timeline.play(0);
   };
 
-  /** Abre el panel ya posicionado en una sección interna (sin pasar por el tope). */
   const openAt = (section: HTMLElement, id: SectionId, onOpened?: () => void) => {
     state.isOverlayOpen = true;
     cooldownUntil = Date.now() + COOLDOWN_MS;
@@ -176,7 +175,8 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     if (targetId) {
       const target = document.querySelector<HTMLElement>(`#${targetId}`);
       if (target) {
-        pageScroll.scrollTo(layoutTop(target), { immediate: true, force: true });
+        const top = targetId === SECTION.howItWorks ? pageScroll.limit : layoutTop(target);
+        pageScroll.scrollTo(top, { immediate: true, force: true });
         state.currentSectionId = targetId;
       }
     }

@@ -5,11 +5,11 @@ import { SECTION } from '../../config/sections';
 import { MEDIA } from '../../config/media';
 ---
 <section id={SECTION.testimonials} class="section-4" data-section={SECTION.testimonials}>
-  <div class="s4-header">
-    <div class="s4-header-bg" aria-hidden="true">
+  <div class="s4-header" data-parallax-section>
+    <div class="s4-header-bg" aria-hidden="true" data-parallax-bg data-shift="12">
       <Image src={MEDIA.testimonialsBg} inferSize alt="" widths={[768, 1024, 1440]} sizes="100vw" loading="lazy" decoding="async" draggable="false" />
     </div>
-    <div class="s4-header-content">
+    <div class="s4-header-content" data-parallax-fg>
       <Eyebrow gap="1.25rem">Testimonios</Eyebrow>
       <h2 class="s4-title"><span class="s4-title__skew">VIVÍ LA PISTA<br /><em>EN VIVO</em></span></h2>
       <p class="s4-subtitle">Autos, obstáculos y toda la energía de un evento real.</p>
@@ -64,6 +64,11 @@ import { MEDIA } from '../../config/media';
     z-index: 0;
   }
 
+  .s4-header-bg {
+    inset: -14px 0;
+    will-change: transform;
+  }
+
   .s4-header-bg :global(img),
   .s4-stage-bg :global(img) {
     display: block;
@@ -107,7 +112,7 @@ import { MEDIA } from '../../config/media';
   .s4-title {
     margin: 0 0 1.2rem;
     font-family: 'Barlow', system-ui, sans-serif;
-    font-size: clamp(2.8rem, 6vw, 5.4rem);
+    font-size: var(--fs-h2);
     font-weight: 900;
     font-style: italic;
     line-height: .94;
@@ -130,7 +135,7 @@ import { MEDIA } from '../../config/media';
     margin: 0 auto 2.2rem;
     max-width: 38ch;
     font-family: 'Barlow Condensed', system-ui, sans-serif;
-    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    font-size: var(--fs-lead);
     line-height: 1.35;
     letter-spacing: .04em;
     color: #e2e4e9;
@@ -139,7 +144,7 @@ import { MEDIA } from '../../config/media';
   .s4-credits {
     margin: 0;
     font-family: 'Montserrat', system-ui, sans-serif;
-    font-size: .78rem;
+    font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: .16em;
     text-transform: uppercase;
@@ -228,7 +233,7 @@ import { MEDIA } from '../../config/media';
     width: 100%;
     text-align: center;
     font-family: 'Montserrat', system-ui, sans-serif;
-    font-size: .78rem;
+    font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -249,7 +254,7 @@ import { MEDIA } from '../../config/media';
   .s4-overlay-content h3 {
     margin: 0 0 .85rem;
     font-family: 'Barlow', system-ui, sans-serif;
-    font-size: clamp(2rem, 4.5vw, 3.6rem);
+    font-size: var(--fs-h2);
     font-weight: 900;
     font-style: italic;
     line-height: .96;
@@ -264,7 +269,7 @@ import { MEDIA } from '../../config/media';
     margin: 0;
     max-width: 34ch;
     font-family: 'Barlow Condensed', system-ui, sans-serif;
-    font-size: clamp(1.15rem, 1.9vw, 1.45rem);
+    font-size: var(--fs-lead);
     line-height: 1.5;
     letter-spacing: .04em;
     color: #e2e4e9;
@@ -286,6 +291,10 @@ import { MEDIA } from '../../config/media';
     .s4-overlay-content {
       filter: none;
       transform: none;
+    }
+    .s4-header-bg {
+      inset: 0;
+      will-change: auto;
     }
   }
 </style>

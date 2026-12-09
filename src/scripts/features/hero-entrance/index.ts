@@ -35,6 +35,36 @@ function hideUntilReturn() {
   replay.isWaitingReturn = true;
 }
 
+const heroBackground = () => document.querySelector<HTMLImageElement>(SELECTORS.heroImage);
+
+export function whenHeroBackgroundReady(maxWaitMs: number): Promise<boolean> {
+  const image = heroBackground();
+  if (!image || (image.complete && image.naturalWidth > 0)) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), maxWaitMs);
+    image
+      .decode()
+      .catch(() => {})
+      .then(() => {
+        clearTimeout(timer);
+        resolve(true);
+      });
+  });
+}
+
+export async function waitForHeroBackground(maxWaitMs: number): Promise<void> {
+  const isOnTime = await whenHeroBackgroundReady(maxWaitMs);
+  const image = heroBackground();
+  if (isOnTime || !image) return;
+
+  gsap.set(image, { autoAlpha: 0 });
+  image
+    .decode()
+    .catch(() => {})
+    .then(() => gsap.to(image, { autoAlpha: 1, duration: 0.4, ease: 'power2.out' }));
+}
+
 export function playHeroEntrance() {
   const isArrivingFromElsewhere = replay.isWaitingReturn && !replay.isTitleVisible;
   if (isArrivingFromElsewhere) return;

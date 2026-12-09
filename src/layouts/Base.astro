@@ -1,10 +1,14 @@
 ---
 import type { BaseProps } from '../types/layout';
 import { assetUrl } from '../lib/assets';
-import { MEDIA } from '../config/media';
+import { getImage } from 'astro:assets';
+import { BAND_IMAGE_WIDTHS, MEDIA } from '../config/media';
 
 type Props = BaseProps;
-const { title, description, intro = true } = Astro.props;
+const { title, description, intro = true, preloadImage } = Astro.props;
+const preload = preloadImage
+  ? await getImage({ src: preloadImage, inferSize: true, widths: BAND_IMAGE_WIDTHS })
+  : null;
 ---
 <!doctype html>
 <html lang="es">
@@ -29,6 +33,16 @@ const { title, description, intro = true } = Astro.props;
     )}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href={new URL(assetUrl('/')).origin} crossorigin />
+    {preload && (
+      <link 
+        rel="preload" 
+        as="image" 
+        href={preload.src}
+        imagesrcset={preload.srcSet.attribute} 
+        imagesizes="100vw" 
+        fetchpriority="high" 
+      />
+    )}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Barlow:ital,wght@1,900&family=Barlow+Condensed:wght@400;700&display=swap" />
@@ -108,11 +122,21 @@ const { title, description, intro = true } = Astro.props;
     --accent-dark:#7a0a10; 
     --surface:#131315; 
     --accent2:#ffc83d; 
+    --fs-h1: clamp(3.2rem, 7vw, 6.2rem);
+    --fs-h2: clamp(2.6rem, 5.5vw, 4.8rem);
+    --fs-h3: clamp(1.3rem, 2.2vw, 1.7rem);
+    --fs-lead: clamp(1.05rem, 1.7vw, 1.35rem);
+    --fs-body: clamp(1.05rem, 1.6vw, 1.25rem);
+    --fs-label: .75rem;
+  }
+  @media (max-width: 640px) {
+    :root { --fs-h1: 12.2vw; }
   }
   * { box-sizing: border-box; margin: 0; }
   html.lenis, html.lenis body { height: auto; }
   html.lenis-stopped { overflow: hidden; }
   html.is-loading, html.is-loading body { overflow: hidden; touch-action: none; }
+  html.is-loading [data-nav] { pointer-events: none; }
   html, body { scrollbar-width: none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
   body { background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; overflow-x: hidden; }

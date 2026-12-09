@@ -11,11 +11,13 @@ import HowItWorksSection from '../components/sections/HowItWorksSection.astro';
 import TestimonialsSection from '../components/sections/TestimonialsSection.astro';
 import Hero from '../components/sections/Hero.astro';
 import { NAV_SECTIONS } from '../config/sections';
+import { MEDIA } from '../config/media';
 ---
 
 <Base
   title="Landing Page | Slotcars"
   description=""
+  preloadImage={MEDIA.heroBackground}
 >
   <script is:inline>history.scrollRestoration = 'manual';</script>
 

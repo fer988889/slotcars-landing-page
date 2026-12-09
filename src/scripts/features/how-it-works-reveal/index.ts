@@ -8,6 +8,7 @@ const CLIP_HIDDEN = 'inset(-25% 100% -40% -12%)';
 const CLIP_SHOWN = 'inset(-25% -12% -40% -12%)';
 const PLAY_WHEN_TOP_REACHES = '0px 0px -38% 0px';
 const HIDE_WHEN_TOP_DROPS_BELOW = '0px 0px -1% 0px';
+const WIDE_QUERY = '(min-width: 1024px)';
 
 export function initHowItWorksReveal() {
   if (reducedMotion) return;
@@ -16,7 +17,10 @@ export function initHowItWorksReveal() {
   const copy = document.querySelector<HTMLElement>(SELECTORS.howItWorksReveal);
   if (!section || !copy) return;
 
-  const items = Array.from(copy.children) as HTMLElement[];
+  const isWide = window.matchMedia(WIDE_QUERY).matches;
+  const items = Array.from(copy.querySelectorAll<HTMLElement>('[data-reveal-item]')).filter(
+    (item) => !isWide || item.dataset.revealItem !== 'mobile',
+  );
   const restingSkews = items.map((item) => Number(gsap.getProperty(item, 'skewX')));
 
   let timeline: gsap.core.Timeline | null = null;
