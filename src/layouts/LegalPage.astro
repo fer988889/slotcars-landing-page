@@ -1,0 +1,246 @@
+---
+import Base from './Base.astro';
+import Footer from '../components/Footer.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import CtaButton from '../components/ui/CtaButton.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import { assetUrl } from '../lib/assets';
+
+interface Props {
+  title: string;
+  description: string;
+  updated: string;
+}
+const { title, description, updated } = Astro.props;
+const DOCS = [
+  { href: '/terms', label: 'Términos y condiciones' },
+  { href: '/privacy', label: 'Política de privacidad' },
+];
+const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
+---
+<Base title={`${title} | Slotcars`} description={description} intro={false}>
+  <header class="legal-nav">
+    <span class="legal-nav__corner" aria-hidden="true"></span>
+    <a class="legal-nav__logo" href="/">
+      <img src={assetUrl('SlotCars_LOGO_BlancoRojo.png')} alt="SlotCars, volver al inicio" width="2268" height="876" />
+    </a>
+    <CtaButton href="/" size="md" arrow={false}>Volver al inicio</CtaButton>
+  </header>
+
+  <main class="legal">
+    <div class="legal__head">
+      <Eyebrow>Legal</Eyebrow>
+      <h1>{title}</h1>
+      <p class="legal__updated">Última actualización: {updated}</p>
+      <nav class="legal__tabs" aria-label="Documentos legales">
+        {DOCS.map(({ href, label }) => (
+          <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </div>
+    <article class="legal__body">
+      <slot />
+    </article>
+  </main>
+
+  <Footer cookiePrefs={false} />
+  <ConsentBanner />
+</Base>
+
+<script>
+  import { initClickTracking } from '../scripts/core/analytics';
+  import { initConsent } from '../scripts/core/consent';
+  initClickTracking();
+  initConsent({ autoShow: false });
+</script>
+
+<style>
+  .legal-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4rem;
+    padding: 0 4vw 0 0;
+    background: linear-gradient(to bottom, #19191c, var(--surface));
+    border-bottom: 1px solid rgb(255 255 255 / .07);
+    overflow: hidden;
+  }
+  .legal-nav__corner {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3.5rem;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    pointer-events: none;
+  }
+  .legal-nav__logo {
+    position: relative;
+    display: flex;
+    margin-left: 2.75rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .legal-nav__logo img { display: block; height: 2.4rem; width: auto; }
+
+  .legal {
+    width: min(80rem, 100%);
+    margin: 0 auto;
+    padding: clamp(2.5rem, 7vw, 4.5rem) max(5vw, 1.25rem) clamp(3rem, 8vw, 5rem);
+  }
+  .legal__head { margin-bottom: 2.5rem; }
+  h1 {
+    margin: 0;
+    font-family: 'Barlow', system-ui, sans-serif;
+    font-size: clamp(2.4rem, 7vw, 3.8rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: .95;
+    letter-spacing: -.035em;
+    color: #fff;
+  }
+  .legal__updated {
+    margin: 1rem 0 0;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: .05em;
+    color: #9a9ca6;
+  }
+  .legal__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1.75rem;
+  }
+  .legal__tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid rgb(255 255 255 / .14);
+    border-radius: 999px;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: .85rem;
+    font-weight: 600;
+    color: #b9bcc6;
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+  }
+  .legal__tabs a[aria-current='page'] {
+    border-color: var(--accent);
+    background: rgb(227 20 28 / .12);
+    color: #fff;
+  }
+  .legal__tabs a:active { color: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .legal__tabs a:hover { color: #fff; border-color: rgb(255 255 255 / .3); }
+  }
+
+  /* Contenido Markdown */
+  .legal__body {
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #c9ccd4;
+  }
+  .legal__body :global(h2) {
+    margin: 3rem 0 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / .08);
+    font-family: 'Barlow', system-ui, sans-serif;
+    font-size: clamp(1.5rem, 3.5vw, 1.9rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    color: #fff;
+    scroll-margin-top: 5rem;
+  }
+  .legal__body :global(h2:first-child) { margin-top: 0; }
+  .legal__body :global(h3) {
+    margin: 2rem 0 .75rem;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    color: #fff;
+  }
+  .legal__body :global(p),
+  .legal__body :global(ul) { margin: 0 0 1rem; }
+  .legal__body :global(ul) { padding-left: 1.25rem; }
+  .legal__body :global(li) { margin-bottom: .4rem; }
+  .legal__body :global(li::marker) { color: var(--accent); }
+  .legal__body :global(strong) { color: #fff; font-weight: 700; }
+  .legal__body :global(a) { color: #fff; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .legal__body :global(a:focus-visible) { outline: 2px solid var(--accent2); outline-offset: 2px; }
+  .legal__body :global(code) {
+    padding: .1em .35em;
+    border-radius: .3rem;
+    background: rgb(255 255 255 / .07);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .88em;
+    color: #fff;
+    overflow-wrap: anywhere;
+  }
+  .legal__body :global(.legal-consent-btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0 0 1.25rem;
+    padding: 0 1.4rem;
+    border: 1.5px solid var(--accent);
+    border-radius: 999px;
+    background: rgb(227 20 28 / .12);
+    color: #fff;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease;
+  }
+  .legal__body :global(.legal-consent-btn:active) { transform: scale(.97); }
+  .legal__body :global(.legal-consent-btn:focus-visible) { outline: 2px solid var(--accent2); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .legal__body :global(.legal-consent-btn:hover) { background: rgb(227 20 28 / .25); }
+  }
+  /* Sin GA4 ni Clarity configurados no hay banner: el botón no tendría efecto. */
+  :global(body:not(:has([data-consent])) .legal-consent-btn) { display: none; }
+  .legal__body :global(table) {
+    display: block;
+    width: 100%;
+    margin: 0 0 1.5rem;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: .9rem;
+  }
+  .legal__body :global(th),
+  .legal__body :global(td) {
+    min-width: 9rem;
+    padding: .7rem .8rem;
+    border-bottom: 1px solid rgb(255 255 255 / .08);
+    text-align: left;
+    vertical-align: top;
+  }
+  .legal__body :global(th) {
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgb(255 255 255 / .04);
+  }
+
+  @media (max-width: 640px) {
+    .legal-nav__logo img { height: 2rem; }
+    .legal__body { font-size: .95rem; }
+  }
+</style>

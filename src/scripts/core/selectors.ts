@@ -5,6 +5,7 @@ export const SELECTORS = {
 
   // ui/ParallaxBand.astro
   band: '.band',
+  parallaxSection: '.band, [data-parallax-section]',
   parallaxBg: '[data-parallax-bg]',
   parallaxFg: '[data-parallax-fg]',
 
@@ -19,6 +20,10 @@ export const SELECTORS = {
 
   // sections/HowItWorksSection.astro
   howItWorksReveal: '[data-how-it-works-reveal]',
+  timeline: '[data-timeline]',
+  timelineStep: '[data-timeline-step]',
+  timelineNum: '[data-timeline-num]',
+  timelineFill: '[data-timeline-fill]',
 
   // sections/ServicesOverlay.astro
   overlay: '.menu-overlay',

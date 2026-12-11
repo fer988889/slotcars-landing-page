@@ -1,21 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import CalendarModal from '../components/CalendarModal.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
 import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
 import NoScriptFallback from '../components/layout/NoScriptFallback.astro';
 import PageContent from '../components/layout/PageContent.astro';
 import Contact from '../components/sections/Contact.astro';
+import FaqSection from '../components/sections/FaqSection.astro';
 import ServicesOverlay from '../components/sections/ServicesOverlay.astro';
 import HowItWorksSection from '../components/sections/HowItWorksSection.astro';
 import TestimonialsSection from '../components/sections/TestimonialsSection.astro';
 import Hero from '../components/sections/Hero.astro';
 import { NAV_SECTIONS } from '../config/sections';
+import { MEDIA } from '../config/media';
 ---
 
 <Base
   title="Landing Page | Slotcars"
   description=""
+  preloadImage={MEDIA.heroBackground}
 >
   <script is:inline>history.scrollRestoration = 'manual';</script>
 
@@ -28,11 +32,13 @@ import { NAV_SECTIONS } from '../config/sections';
 
   <ServicesOverlay>
     <TestimonialsSection />
+    <FaqSection />
     <Contact />
     <Footer />
   </ServicesOverlay>
 
   <CalendarModal />
+  <ConsentBanner />
 
   <NoScriptFallback />
 </Base>

@@ -1,0 +1,7 @@
+---
+import LegalPage from '../layouts/LegalPage.astro';
+import { Content, frontmatter } from '../legal/privacy.md';
+---
+<LegalPage title={frontmatter.title} description={frontmatter.description} updated={frontmatter.updated}>
+  <Content />
+</LegalPage>

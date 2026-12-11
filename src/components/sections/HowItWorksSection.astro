@@ -1,23 +1,52 @@
 ---
-import Eyebrow from '../ui/Eyebrow.astro';
 import ParallaxBand from '../ui/ParallaxBand.astro';
 import { MEDIA } from '../../config/media';
 import { SECTION } from '../../config/sections';
+
+const STEPS = [
+  {
+    title: 'Elegís el formato',
+    text: 'Definimos juntos la modalidad ideal según el evento (activación corporativa, team building, pausa activa o celebración privada/cumpleaños) y la dinámica de juego.',
+  },
+  {
+    title: 'Montaje y puesta a punto',
+    text: 'Llegamos al lugar, armamos la pista de Scalextric (y/o dinámicas de Legos) y dejamos todo listo para correr sin que tengas que preocuparte por la logística técnica.',
+  },
+  {
+    title: 'Operación y experiencia en vivo',
+    text: 'Nuestro equipo coordina las tandas, la dinámica de carrera y el ritmo del evento para que todos participen y disfruten.',
+  },
+  {
+    title: 'Desarme sin complicaciones',
+    text: 'Al terminar, desmontamos todo de forma ordenada y rápida.',
+  },
+];
 ---
 <ParallaxBand id={SECTION.howItWorks} variant="curve" image={MEDIA.howItWorksBackground}>
   <div class="curve-stage" data-parallax-fg>
     <div class="curve-copy" data-how-it-works-reveal>
-      <Eyebrow>Cómo funciona</Eyebrow>
-      <h2 class="curve-title">
+      <h2 class="curve-title" data-reveal-item>
         Cada curva<br /><em>se corre al límite</em>
       </h2>
-      <p class="curve-lead">
-        Espacio de prueba para evaluar la profundidad parallax entre el plano oscuro del fondo y la pista con pianos.
-      </p>
+      <ol class="steps" data-timeline>
+        {STEPS.map((step, index) => (
+          <li class="step" data-timeline-step data-reveal-item={index === 0 ? '' : 'mobile'}>
+            <span class="step-num" data-timeline-num>{index + 1}</span>
+            {index < STEPS.length - 1 && (
+              <span class="step-line" aria-hidden="true">
+                <span class="step-line-fill" data-timeline-fill></span>
+              </span>
+            )}
+            <div class="step-body" data-timeline-body>
+              <h3 class="step-title">{step.title}</h3>
+              <p class="step-text">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </div>
 </ParallaxBand>
-
 <style>
   .curve-stage {
     position: relative;
@@ -25,11 +54,10 @@ import { SECTION } from '../../config/sections';
     padding: calc(4rem + 12svh) 7vw 14svh;
     max-width: 44rem;
   }
-
   .curve-title {
-    margin: 0 0 1.1rem;
+    margin: 0 0 2rem;
     font-family: 'Barlow', system-ui, sans-serif;
-    font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+    font-size: var(--fs-h2);
     font-weight: 900;
     font-style: italic;
     line-height: .94;
@@ -39,26 +67,114 @@ import { SECTION } from '../../config/sections';
     color: #fff;
     text-shadow: 0 6px 28px rgb(0 0 0 / .7);
   }
-
   .curve-title em {
     font-style: italic;
     color: var(--accent);
   }
 
-  .curve-lead {
+  .steps {
+    --num: 2.4rem;
+    --gap: 1rem;
     margin: 0;
-    max-width: 40ch;
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+    padding: 0 0 1.6rem calc(var(--num) + var(--gap));
+  }
+  .step:last-child {
+    padding-bottom: 0;
+  }
+  .step-num {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: var(--num);
+    height: var(--num);
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    background: rgb(11 13 20 / .75);
     font-family: 'Barlow Condensed', system-ui, sans-serif;
-    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .step-line {
+    position: absolute;
+    top: calc(var(--num) + .3rem);
+    bottom: .3rem;
+    left: calc(var(--num) / 2);
+    width: 1px;
+    background: rgb(255 255 255 / .18);
+  }
+  .step-line-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: top;
+    will-change: transform;
+  }
+  .step-title {
+    margin: 0 0 .3rem;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: .02em;
+    color: #fff;
+    text-shadow: 0 2px 12px rgb(0 0 0 / .85);
+  }
+  .step-text {
+    margin: 0;
+    max-width: 44ch;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: var(--fs-body);
     line-height: 1.4;
-    letter-spacing: .04em;
+    letter-spacing: .03em;
     color: #d6d9e2;
     text-shadow: 0 2px 12px rgb(0 0 0 / .85);
   }
 
+  @media (min-width: 1024px) {
+    .curve-stage {
+      max-width: 84rem;
+    }
+    .steps {
+      --col-gap: 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--col-gap);
+    }
+    .step,
+    .step:last-child {
+      padding: 0;
+    }
+    .step-num {
+      position: static;
+      margin-bottom: 1rem;
+    }
+    .step-line {
+      top: calc(var(--num) / 2);
+      bottom: auto;
+      left: calc(var(--num) + .6rem);
+      right: calc(var(--col-gap) * -1 + .6rem);
+      width: auto;
+      height: 1px;
+    }
+    .step-line-fill {
+      transform-origin: left;
+    }
+  }
   @media (max-width: 640px) {
     .curve-stage {
       padding-top: calc(4rem + 8svh);
+    }
+    .steps {
+      --num: 2rem;
+      --gap: .8rem;
     }
   }
 </style>

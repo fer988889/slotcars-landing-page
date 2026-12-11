@@ -16,6 +16,9 @@ const JUMP_COOLDOWN_MS = 1100;
 const TOP_DWELL_MS = 220;
 const TOP_TOLERANCE = 4;
 const RESIZE_REFRESH_DELAY_MS = 150;
+const FAR_JUMP_VIEWPORTS = 1.5;
+const JUMP_FADE_OUT_S = 0.15;
+const JUMP_FADE_IN_S = 0.15;
 
 type PageSectionId = typeof SECTION.hero | typeof SECTION.howItWorks;
 
@@ -41,6 +44,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
   const background = document.querySelector<HTMLElement>(SELECTORS.overlayBgWrap);
   const testimonials = document.querySelector<HTMLElement>(`#${SECTION.testimonials}`);
   const contactForm = document.querySelector<HTMLElement>(`#${SECTION.contactForm}`);
+  const faqs = document.querySelector<HTMLElement>(`#${SECTION.faqs}`);
   if (!overlay || !page || !toggle || !background) return null;
 
   const { page: pageScroll, overlay: overlayScroll } = scroll;
@@ -69,6 +73,9 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     chars,
     onComplete: () => {
       emitOverlayEvent(OVERLAY_EVENT.opened);
+      overlay.style.clipPath = 'none';
+      page.style.visibility = 'hidden';
+      gsap.set(page, { clearProps: 'transform' });
       overlay.style.pointerEvents = 'auto';
       overlay.style.overflowY = 'auto';
       overlayScroll?.resize();
@@ -120,9 +127,11 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     const activeId =
       contactForm && scrollTop >= contactForm.offsetTop - overlay.clientHeight * 0.5
         ? SECTION.contactForm
-        : scrollTop >= testimonials.offsetTop * 0.55
-          ? SECTION.testimonials
-          : SECTION.services;
+        : faqs && scrollTop >= faqs.offsetTop - overlay.clientHeight * 0.5
+          ? SECTION.faqs
+          : scrollTop >= testimonials.offsetTop * 0.55
+            ? SECTION.testimonials
+            : SECTION.services;
     emitSectionChange(activeId);
   });
 
@@ -142,7 +151,6 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     timeline.play(0);
   };
 
-  /** Abre el panel ya posicionado en una sección interna (sin pasar por el tope). */
   const openAt = (section: HTMLElement, id: SectionId, onOpened?: () => void) => {
     state.isOverlayOpen = true;
     cooldownUntil = Date.now() + COOLDOWN_MS;
@@ -168,6 +176,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     state.isOverlayOpen = false;
     cooldownUntil = Date.now() + COOLDOWN_MS;
     afterClose = onAfter ?? null;
+    page.style.visibility = '';
 
     overlayScroll?.stop();
     overlay.style.overflowY = 'hidden';
@@ -176,7 +185,8 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
     if (targetId) {
       const target = document.querySelector<HTMLElement>(`#${targetId}`);
       if (target) {
-        pageScroll.scrollTo(layoutTop(target), { immediate: true, force: true });
+        const top = targetId === SECTION.howItWorks ? pageScroll.limit : layoutTop(target);
+        pageScroll.scrollTo(top, { immediate: true, force: true });
         state.currentSectionId = targetId;
       }
     }
@@ -189,6 +199,25 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
 
   const scrollOptions = (duration: number) => (reducedMotion ? { immediate: true } : { duration });
 
+  const travelTo = (target: HTMLElement | number, duration: number) => {
+    const top = typeof target === 'number' ? target : target.offsetTop;
+    const isFar = Math.abs(top - overlay.scrollTop) > overlay.clientHeight * FAR_JUMP_VIEWPORTS;
+
+    if (reducedMotion || !isFar || !overlayContent) return overlayScroll?.scrollTo(target, scrollOptions(duration));
+    
+    gsap.to(overlayContent, {
+      opacity: 0,
+      duration: JUMP_FADE_OUT_S,
+      ease: 'power2.out',
+      overwrite: true,
+      onComplete: () => {
+        overlayScroll?.scrollTo(target, { immediate: true, force: true });
+        ScrollTrigger.update();
+        gsap.to(overlayContent, { opacity: 1, duration: JUMP_FADE_IN_S, ease: 'power2.out', clearProps: 'opacity' });
+      },
+    });
+  };
+
   const jumpTo = (id: SectionId) => {
     if (id === SECTION.services) {
       if (!state.isOverlayOpen) {
@@ -196,7 +225,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
       } else {
         cooldownUntil = Date.now() + JUMP_COOLDOWN_MS;
         emitSectionChange(SECTION.services);
-        overlayScroll?.scrollTo(0, scrollOptions(1.0));
+        travelTo(0, 1.0);
       }
       return;
     }
@@ -206,7 +235,7 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
         openAt(testimonials, id, playTestimonialsHeaderEntrance);
       } else {
         emitSectionChange(id);
-        overlayScroll?.scrollTo(testimonials, scrollOptions(1.0));
+        travelTo(testimonials, 1.0);
       }
       return;
     }
@@ -217,7 +246,18 @@ export function initServicesOverlay({ scroll, playHeroEntrance }: Options): Serv
       } else {
         cooldownUntil = Date.now() + JUMP_COOLDOWN_MS;
         emitSectionChange(id);
-        overlayScroll?.scrollTo(contactForm, scrollOptions(1.4));
+        travelTo(contactForm, 1.4);
+      }
+      return;
+    }
+
+    if (id === SECTION.faqs && faqs) {
+      if (!state.isOverlayOpen) {
+        openAt(faqs, id);
+      } else {
+        cooldownUntil = Date.now() + JUMP_COOLDOWN_MS;
+        emitSectionChange(id);
+        travelTo(faqs, 1.4);
       }
       return;
     }
