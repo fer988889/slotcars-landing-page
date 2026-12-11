@@ -1,0 +1,103 @@
+---
+const hasTracking = Boolean(
+  String(import.meta.env.PUBLIC_GA_ID || '').trim() || String(import.meta.env.PUBLIC_CLARITY_ID || '').trim(),
+);
+---
+{hasTracking && (
+  <div class="consent" role="region" aria-labelledby="consent-title" data-consent hidden data-lenis-prevent>
+    <h2 class="consent__title" id="consent-title">Uso de cookies</h2>
+    <p class="consent__text">
+      Usamos cookies de análisis para medir cómo se usa el sitio. Solo se activan si las aceptás.
+      <a href="/privacy"><br/>Más información</a>
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="consent__btn" data-consent-reject>Rechazar</button>
+      <button type="button" class="consent__btn consent__btn--accept" data-consent-accept>Aceptar</button>
+    </div>
+  </div>
+)}
+
+<style>
+  .consent {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    position: fixed;
+    z-index: 900;
+    left: max(1rem, env(safe-area-inset-left, 0px));
+    bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid rgb(255 255 255 / .09);
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: 0 1.25rem 3rem rgb(0 0 0 / .55);
+    opacity: 0;
+    transform: translateY(.5rem);
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+  .consent[hidden] { display: none; }
+  .consent.is-visible { opacity: 1; transform: none; }
+  .consent::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 1.25rem;
+    width: 3rem;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--accent);
+  }
+  .consent__title {
+    margin: .25rem 0 .4rem;
+    font-family: 'Barlow', system-ui, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -.02em;
+    color: #fff;
+  }
+  .consent__text {
+    margin: 0 0 1rem;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: .85rem;
+    line-height: 1.5;
+    color: #b9bcc6;
+  }
+  .consent__text a { color: #fff; text-underline-offset: 2px; }
+  .consent__actions { display: flex; gap: .6rem; }
+  .consent__btn {
+    flex: 1;
+    min-height: 2.75rem;
+    padding: .55rem 1rem;
+    border: 1.5px solid rgb(255 255 255 / .3);
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms var(--ease-out), background-color 160ms ease;
+  }
+  .consent__btn--accept { border-color: var(--accent); background: var(--accent); }
+  .consent__btn:active { transform: scale(.97); }
+  .consent__btn:focus-visible,
+  .consent__text a:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .consent__btn:hover { background: rgb(255 255 255 / .1); }
+    .consent__btn--accept:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); }
+  }
+  @media (max-width: 640px) {
+    .consent { left: 0; right: 0; bottom: 0; width: 100%; border-radius: 1rem 1rem 0 0; border-bottom: 0; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .consent { transform: none; }
+  }
+</style>
