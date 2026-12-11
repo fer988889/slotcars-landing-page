@@ -13,6 +13,8 @@ import {
 } from './features/hero-entrance/index';
 import { initParallax } from './features/parallax';
 import { initSectionSync } from './features/section-sync';
+import { initClickTracking } from './core/analytics';
+import { initConsent } from './core/consent';
 
 const HERO_BACKGROUND_MAX_WAIT_MS = 800;
 const PAGE_LOCK_MAX_MS = 5000;
@@ -30,6 +32,8 @@ resetToTop();
 window.addEventListener('load', resetToTop, { once: true });
 
 initSectionSync();
+initClickTracking();
+initConsent();
 
 const introLoader = document.getElementById('intro-loader');
 const isIntroCovering = Boolean(introLoader && !introLoader.classList.contains('is-hidden'));

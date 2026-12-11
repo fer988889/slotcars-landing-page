@@ -1,7 +1,18 @@
+---
+interface Props {
+  cookiePrefs?: boolean;
+}
+const { cookiePrefs = true } = Astro.props;
+const hasTracking = Boolean(
+  String(import.meta.env.PUBLIC_GA_ID || '').trim() || String(import.meta.env.PUBLIC_CLARITY_ID || '').trim(),
+);
+const showCookiePrefs = cookiePrefs && hasTracking;
+---
 <footer class="footer">
   <div class="links">
-    <a class="footer__link footer__terms" href="#">Términos y condiciones</a>
-    <a class="footer__link footer__privacy" href="#">Políticas de privacidad</a>
+    <a class="footer__link footer__terms" href="/terms">Términos y condiciones</a>
+    <a class="footer__link footer__privacy" href="/privacy">Política de privacidad</a>
+    {showCookiePrefs && <button type="button" class="footer__link footer__cookies" data-consent-open>Preferencias de cookies</button>}
   </div>
   <p class="footer__copy">© {new Date().getFullYear()} Slotcars. Todos los derechos reservados.</p>
   <ul class="footer__social">
@@ -46,6 +57,7 @@
     -webkit-tap-highlight-color: transparent;
     transition: color 160ms ease;
   }
+  .footer__cookies { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; cursor: pointer; }
   .footer__social .footer__link { width: 2.75rem; height: 2.75rem; }
   .footer__link:active { color: #fff; }
   @media (hover: hover) and (pointer: fine) {
