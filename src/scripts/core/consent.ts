@@ -25,9 +25,14 @@ function write(choice: Choice) {
 }
 
 // CLEAR
+function cookieDomains(): string[] {
+  const labels = location.hostname.split('.');
+  const parents = labels.slice(0, -1).map((_, index) => '.' + labels.slice(index).join('.'));
+  return ['', location.hostname, ...parents];
+}
+
 function clearAnalyticsCookies() {
-  const hostParts = location.hostname.split('.');
-  const domains = ['', location.hostname, hostParts.length > 2 ? '.' + hostParts.slice(-2).join('.') : '.' + location.hostname];
+  const domains = cookieDomains();
   document.cookie.split(';').forEach((cookie) => {
     const name = cookie.split('=')[0].trim();
     if (!/^(_ga|_gid|_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)/.test(name)) return;
