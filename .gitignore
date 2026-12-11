@@ -31,3 +31,6 @@ Thumbs.db
 
 #kiro
 .kiro
+
+# Caché de reseñas de Google
+.cache/
