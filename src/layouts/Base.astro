@@ -4,8 +4,9 @@ import { assetUrl } from '../lib/assets';
 import { getImage } from 'astro:assets';
 import { BAND_IMAGE_WIDTHS, MEDIA } from '../config/media';
 
+import Seo from '../components/Seo.astro';
 type Props = BaseProps;
-const { title, description, intro = true, preloadImage } = Astro.props;
+const { title, description, intro = true, preloadImage, noindex = false, ogImage } = Astro.props;
 const preload = preloadImage
   ? await getImage({ src: preloadImage, inferSize: true, widths: BAND_IMAGE_WIDTHS })
   : null;
@@ -16,7 +17,7 @@ const preload = preloadImage
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <Seo title={title} description={description} noindex={noindex} ogImage={ogImage} />
     {intro && (
 <script is:inline>
       history.scrollRestoration = 'manual';
@@ -130,7 +131,7 @@ const preload = preloadImage
     --fs-label: .75rem;
   }
   @media (max-width: 640px) {
-    :root { --fs-h1: 12.2vw; }
+    :root { --fs-h1: clamp(2.6rem, 11vw, 3rem); }
   }
   * { box-sizing: border-box; margin: 0; }
   html.lenis, html.lenis body { height: auto; }

@@ -15,6 +15,7 @@ export const SELECTORS = {
   heroSwoosh: '[data-hero-swoosh]',
   heroSub: '[data-hero-sub]',
   heroBottom: '[data-hero-bottom]',
+  heroGlow: '[data-hero-glow]',
   heroImage: '.bg-img--hero',
   heroTop: '.hero-top',
 

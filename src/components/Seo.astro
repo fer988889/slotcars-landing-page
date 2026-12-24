@@ -1,0 +1,42 @@
+---
+import { MEDIA } from '../config/media';
+import { SITE } from '../config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  ogImage?: string;
+}
+
+const { 
+  title, 
+  description = '', 
+  noindex = false, 
+  ogImage = MEDIA.ogImage 
+} = Astro.props;
+
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonical = new URL(pathname, SITE.url).href;
+const robots = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+---
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+{description && <meta name="description" content={description} />}
+<meta name="theme-color" content="#0b0d14" />
+<link rel="apple-touch-icon" href="/favicon.png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="800" />
+<meta property="og:image:height" content="800" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+{description && <meta name="twitter:description" content={description} />}
+<meta name="twitter:image" content={ogImage} />

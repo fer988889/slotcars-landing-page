@@ -92,7 +92,7 @@ function initVideoExpand(scroller: HTMLElement, video: HTMLVideoElement) {
     .to(dark, { backgroundColor: 'rgba(0, 0, 0, 0.45)', ease: 'power3.inOut', duration: 0.5 }, 0)
     .to(overlay, { clipPath: 'inset(0% 0 0 0)', backdropFilter: 'blur(8px)', ease: 'expo.out', duration: 0.3 }, 0.4)
     .to(caption, { y: 0, ease: 'expo.out', duration: 0.3 }, 0.45)
-    .to(content, { filter: 'blur(0px)', scale: 1, ease: 'expo.out', duration: 0.4 }, 0.45);
+    .to(content, { opacity: 1, scale: 1, ease: 'expo.out', duration: 0.4 }, 0.45);
 }
 
 function initVideoLifecycle(scroller: HTMLElement, video: HTMLVideoElement) {

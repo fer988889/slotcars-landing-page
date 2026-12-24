@@ -3,4 +3,6 @@ export interface BaseProps {
   description: string;
   intro?: boolean;
   preloadImage?: string;
+  noindex?: boolean;
+  ogImage?: string;
 }

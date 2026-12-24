@@ -16,9 +16,9 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
     </div>
     <div class="s4-header-content" data-parallax-fg>
       <Eyebrow gap="1.25rem">Testimonios</Eyebrow>
-      <h2 class="s4-title"><span class="s4-title__skew">VIVÍ LA PISTA<br /><em>EN VIVO</em></span></h2>
-      <p class="s4-subtitle">Autos, obstáculos y toda la energía de un evento real.</p>
-      <p class="s4-credits">ANTEL ARENA · FORMATO PRO</p>
+      <h2 class="s4-title"><span class="s4-title__skew">LO DICEN<br /><em>LOS QUE CORRIERON</em></span></h2>
+      <p class="s4-subtitle">Empresas, agencias y familias que ya vivieron la experiencia de competición.</p>
+      <p class="s4-credits">SLOTCARS UY · EVENTOS REALES</p>
     </div>
   </div>
 
@@ -29,7 +29,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
       </div>
 
       <div id="s4-video-container">
-        <video id="s4-video" data-src={MEDIA.slotVideo} muted loop playsinline preload="none"></video>
+        <video id="s4-video" data-src={MEDIA.slotVideo} muted loop playsinline preload="auto"></video>
         <div class="s4-dark-overlay" aria-hidden="true"></div>
 
         <div class="s4-video-overlay">
@@ -296,8 +296,9 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
     justify-content: center;
     align-items: center;
     max-width: 40rem;
-    filter: blur(10px);
+    opacity: 0;
     transform: scale(1.1);
+    will-change: opacity, transform;
   }
 
   .s4-overlay-content h3 {
@@ -501,8 +502,9 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
       transform: none;
     }
     .s4-overlay-content {
-      filter: none;
+      opacity: 1;
       transform: none;
+      will-change: auto;
     }
     .s4-header-bg {
       inset: 0;

@@ -9,6 +9,21 @@ const CLIP_SHOWN = 'inset(-25% -12% -40% -12%)';
 const PLAY_WHEN_TOP_REACHES = '0px 0px -38% 0px';
 const HIDE_WHEN_TOP_DROPS_BELOW = '0px 0px -1% 0px';
 const WIDE_QUERY = '(min-width: 1024px)';
+const DURATION_MS = 720;
+const STAGGER_MS = 110;
+const FROM_X = -40;
+const FROM_SKEW_OFFSET = -14;
+const EASE_SAMPLES = 40;
+
+function expoOutEasing() {
+  if (!CSS.supports('animation-timing-function', 'linear(0, 1)')) return 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const ease = gsap.parseEase('expo.out');
+  const points = Array.from({ length: EASE_SAMPLES + 1 }, (_, i) => {
+    const t = i / EASE_SAMPLES;
+    return `${ease(t).toFixed(4)} ${(t * 100).toFixed(2)}%`;
+  });
+  return `linear(${points.join(', ')})`;
+}
 
 export function initHowItWorksReveal() {
   if (reducedMotion) return;
@@ -21,40 +36,51 @@ export function initHowItWorksReveal() {
   const items = Array.from(copy.querySelectorAll<HTMLElement>('[data-reveal-item]')).filter(
     (item) => !isWide || item.dataset.revealItem !== 'mobile',
   );
-  const restingSkews = items.map((item) => Number(gsap.getProperty(item, 'skewX')));
+  const resting = items.map((item) => ({
+    skew: Number(gsap.getProperty(item, 'skewX')),
+    scaleY: Number(gsap.getProperty(item, 'scaleY')),
+  }));
+  const easing = expoOutEasing();
 
-  let timeline: gsap.core.Timeline | null = null;
+  let animations: Animation[] = [];
   let isShown = false;
   let isInView = false;
   let isCoveredByOverlay = false;
 
+  const cancelAll = () => {
+    animations.forEach((animation) => animation.cancel());
+    animations = [];
+  };
+
   const show = () => {
     if (isShown || !isInView || isCoveredByOverlay) return;
     isShown = true;
-    timeline?.kill();
-    timeline = gsap.timeline();
+    cancelAll();
+    gsap.set(items, { autoAlpha: 1 });
 
-    items.forEach((item, index) => {
-      timeline!.fromTo(
-        item,
-        { autoAlpha: 1, x: -40, skewX: restingSkews[index] - 14, clipPath: CLIP_HIDDEN },
-        {
-          x: 0,
-          skewX: restingSkews[index],
-          clipPath: CLIP_SHOWN,
-          duration: 0.72,
-          ease: 'expo.out',
-          clearProps: 'clipPath',
-        },
-        index * 0.11,
+    animations = items.map((item, index) => {
+      const { skew, scaleY } = resting[index];
+      const animation = item.animate(
+        [
+          {
+            transform: `translateX(${FROM_X}px) skewX(${skew + FROM_SKEW_OFFSET}deg) scaleY(${scaleY})`,
+            clipPath: CLIP_HIDDEN,
+          },
+          {
+            transform: `translateX(0px) skewX(${skew}deg) scaleY(${scaleY})`,
+            clipPath: CLIP_SHOWN,
+          },
+        ],
+        { duration: DURATION_MS, delay: index * STAGGER_MS, easing, fill: 'backwards' },
       );
+      return animation;
     });
   };
 
   const hide = () => {
     if (!isShown) return;
     isShown = false;
-    timeline?.kill();
+    cancelAll();
     gsap.set(items, { autoAlpha: 0 });
   };
 

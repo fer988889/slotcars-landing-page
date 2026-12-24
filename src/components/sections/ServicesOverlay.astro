@@ -5,27 +5,19 @@ import Accordion from '../ui/accordion/Accordion.astro';
 import AccordionItem from '../ui/accordion/AccordionItem.astro';
 import CtaButton from '../ui/CtaButton.astro';
 import { MEDIA } from '../../config/media';
+import { EVENT_SERVICES, SERVICE_BASE } from '../../config/events';
 import { SECTION } from '../../config/sections';
 
 const base = {
-  title: 'Base del servicio',
-  text: 'Estructura y pista según la propuesta acordada, operación durante el evento y coordinación previa para adaptar el montaje al espacio.',
-  image: MEDIA.otherSectionBackground,
+  ...SERVICE_BASE,
+  image: MEDIA.eventsBaseBackground,
+  fitRight: false,
 };
-
-const events = [
-  {
-    title: 'empresas / activaciones',
-    text: 'Dinámicas orientadas a integración de equipos, pausas activas o acciones en eventos, con flexibilidad para que la marca o agencia gestione su propia activación o registro en el espacio acordado (manteniendo nosotros el foco en la operación de la pista).',
-    image: MEDIA.heroBackground,
-  },
-  {
-    title: 'eventos privados / cumpleaños',
-    text: 'Una propuesta dinámica, entretenida y adaptable a distintos grupos de edades.',
-    image: MEDIA.howItWorksBackground,
-  },
+const eventImages = [
+  { image: MEDIA.eventsCompaniesBackground, fitRight: true },
+  { image: MEDIA.eventsPrivateBackground, fitRight: false },
 ];
-
+const events = EVENT_SERVICES.map(({ title, text }, i) => ({ title, text, ...eventImages[i] }));
 const details = [base, ...events];
 ---
 <section id={SECTION.services} class="menu-overlay" aria-label="Elegí tu evento y siguientes" aria-hidden="true">
@@ -38,11 +30,12 @@ const details = [base, ...events];
 
       <div class="menu-overlay__bg-container" aria-hidden="true">
         <div class="menu-overlay__bg-img">
-          {details.map(({ image }, index) => (
+          {details.map(({ image, fitRight }, index) => (
             <Image
               src={image}
               inferSize
               alt=""
+              class={fitRight ? 'menu-overlay__bg--fit-right' : undefined}
               widths={[960, 1440]}
               sizes="100vw"
               loading={index === 0 ? 'eager' : 'lazy'}
@@ -58,7 +51,9 @@ const details = [base, ...events];
         <div class="menu-overlay__links">
           <Eyebrow gap="0">Elegí tu evento</Eyebrow>
 
-          <p class="menu-overlay__intro">{base.text}</p>
+          <div class="menu-overlay__intro-wrap">
+            <p class="menu-overlay__intro">{base.text}</p>
+          </div>
 
           <nav class="menu-overlay__main menu-overlay__nav" aria-label="Tipos de evento">
             <ul>
@@ -180,6 +175,15 @@ const details = [base, ...events];
     height: 100%;
   }
 
+  @media (min-width: 901px) {
+    .menu-overlay__bg-container::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 13, 20, 0.253);
+    }
+  }
+
   .menu-overlay__bg-img :global(img) {
     position: absolute;
     inset: 0;
@@ -191,6 +195,18 @@ const details = [base, ...events];
     pointer-events: none;
   }
 
+  @media (min-width: 901px) {
+    .menu-overlay__bg-img :global(.menu-overlay__bg--fit-right) {
+      inset: auto;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+  }
+
   .menu-overlay__content {
     width: 100%;
     height: 100%;
@@ -198,13 +214,14 @@ const details = [base, ...events];
 
   .menu-overlay__links {
     background: rgb(11 13 20 / .52);
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(8px);
     border-right: 1px solid rgb(255 255 255 / .08);
     width: 50%;
     height: 100%;
     padding: 44px 36px;
     display: flex;
-    gap: 1.75rem;
+    --links-gap: 1.75rem;
+    gap: var(--links-gap);
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -342,6 +359,9 @@ const details = [base, ...events];
     .menu-overlay__detail {
       transform: none;
     }
+    .menu-overlay__intro-wrap {
+      transition: none;
+    }
   }
 
   @media (pointer: coarse) {
@@ -366,6 +386,7 @@ const details = [base, ...events];
     }
   }
 
+  .menu-overlay__intro-wrap,
   .menu-overlay__intro,
   .menu-overlay__accordion {
     display: none;
@@ -383,6 +404,25 @@ const details = [base, ...events];
     .menu-overlay__links {
       height: auto;
       min-height: inherit;
+    }
+    
+    .menu-overlay__intro-wrap {
+      display: grid;
+      grid-template-rows: 1fr;
+      justify-items: center;
+      transition:
+        opacity var(--accordion-duration, 200ms) cubic-bezier(0.23, 1, 0.32, 1),
+        grid-template-rows var(--accordion-duration, 200ms) cubic-bezier(0.23, 1, 0.32, 1),
+        margin-bottom var(--accordion-duration, 200ms) cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .menu-overlay__intro-wrap > * {
+      min-height: 0;
+    }
+    .menu-overlay__links:has(.menu-overlay__accordion [data-open]) .menu-overlay__intro-wrap {
+      opacity: 0;
+      grid-template-rows: 0fr;
+      margin-bottom: calc(var(--links-gap) * -1);
+      pointer-events: none;
     }
     .menu-overlay__intro {
       display: block;
