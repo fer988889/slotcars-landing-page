@@ -5,6 +5,7 @@ import ConsentBanner from '../components/ConsentBanner.astro';
 import CtaButton from '../components/ui/CtaButton.astro';
 import Eyebrow from '../components/ui/Eyebrow.astro';
 import { assetUrl } from '../lib/assets';
+import { SITE } from '../config/site';
 
 interface Props {
   title: string;
@@ -18,11 +19,11 @@ const DOCS = [
 ];
 const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
 ---
-<Base title={`${title} | Slotcars`} description={description} intro={false}>
+<Base title={`${title} | Slotcars`} description={description} intro={false} noindex={!SITE.legalIndexable}>
   <header class="legal-nav">
     <span class="legal-nav__corner" aria-hidden="true"></span>
     <a class="legal-nav__logo" href="/">
-      <img src={assetUrl('SlotCars_LOGO_BlancoRojo.png')} alt="SlotCars, volver al inicio" width="2268" height="876" />
+      <img src={assetUrl('SlotCars_LOGO_BlancoRojo.png')} alt="Slotcars, volver al inicio" width="2268" height="876" />
     </a>
     <CtaButton href="/" size="md" arrow={false}>Volver al inicio</CtaButton>
   </header>

@@ -73,6 +73,17 @@ function addFirstLine(timeline: gsap.core.Timeline, line: HTMLElement) {
 }
 
 function addSecondLine(timeline: gsap.core.Timeline, line: HTMLElement) {
+  const glow = line.querySelector<HTMLElement>(SELECTORS.heroGlow);
+  if (glow && window.matchMedia('(max-width: 768px)').matches) {
+    timeline.fromTo(
+      line,
+      { autoAlpha: 1, xPercent: 18, skewX: 14, clipPath: CLIP.line2.hidden },
+      { xPercent: 0, skewX: 0, clipPath: CLIP.line2.shown, duration: 0.78, ease: 'expo.out', clearProps: 'clipPath' },
+      0.19,
+    );
+    timeline.fromTo(glow, { opacity: 1 }, { opacity: 0, duration: 0.78, ease: 'expo.out' }, 0.19);
+    return;
+  }
   timeline.fromTo(
     line,
     {

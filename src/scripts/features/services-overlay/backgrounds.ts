@@ -6,6 +6,7 @@ import { ACCORDION_CHANGE_EVENT, type AccordionChangeDetail } from '../accordion
 
 const FADE_DURATION = 0.45;
 const BASE_INDEX = 0;
+const EVENT_ZOOM = 1;
 const ROTATE_EVERY_MS = 3000;
 const ROTATE_FADE_DURATION = 1.0;
 
@@ -28,7 +29,14 @@ export function initOverlayBackgrounds() {
     idle = next;
   };
 
-  if (!reducedMotion) setInterval(rotateIdle, ROTATE_EVERY_MS);
+  let rotateTimer = 0;
+  const restartRotation = () => {
+    if (reducedMotion) return;
+    window.clearInterval(rotateTimer);
+    rotateTimer = window.setInterval(rotateIdle, ROTATE_EVERY_MS);
+  };
+
+  restartRotation();
 
   const showDetail = (index: number) => {
     details.forEach((detail, i) => detail.classList.toggle('is-active', i === index));
@@ -49,13 +57,17 @@ export function initOverlayBackgrounds() {
     isOnEvent = true;
     hideAll();
     showDetail(eventIndex);
-    gsap.to(image, { opacity: 1, scale: 1.15, duration: FADE_DURATION, ease: 'power3.inOut', overwrite: 'auto' });
+    gsap.to(image, { opacity: 1, scale: EVENT_ZOOM, duration: FADE_DURATION, ease: 'power3.inOut', overwrite: 'auto' });
   };
 
   const backToBase = () => {
     isOnEvent = false;
+    // Al salir de un evento vuelve siempre al fondo de "Base del servicio" y la rotación
+    // arranca de cero, para que ese fondo se vea los 3s completos antes de rotar.
+    idle = images[BASE_INDEX] ?? idle;
     hideAll();
     showIdle();
+    restartRotation();
   };
 
   document.querySelector(SELECTORS.overlayAccordion)?.addEventListener(ACCORDION_CHANGE_EVENT, (event) => {

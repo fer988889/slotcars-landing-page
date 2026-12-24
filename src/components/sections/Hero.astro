@@ -3,27 +3,28 @@ import ParallaxBand from '../ui/ParallaxBand.astro';
 import CtaButton from '../ui/CtaButton.astro';
 import { MEDIA } from '../../config/media';
 import { SECTION } from '../../config/sections';
+
+const LINE_2 = 'en una experiencia de competición';
 ---
 <ParallaxBand id={SECTION.hero} variant="hero" image={MEDIA.heroBackground} priority>
   <div class="hero-stage" data-parallax-fg>
     <div class="hero-top">
-      <h1 class="hero-title" aria-label="La pista llega a tu evento">
+      <h1 class="hero-title" aria-label="Convertimos tu evento en una experiencia de competición">
         <span class="title-mask">
-          <span class="title-line title-line--1" data-hero-line="1">La pista llega</span>
+          <span class="title-line title-line--1" data-hero-line="1">Convertimos tu evento</span>
         </span>
         <span class="title-mask">
-          <em class="title-line title-line--2" data-hero-line="2">a tu evento</em>
+          <em class="title-line title-line--2" data-hero-line="2"><span class="title-glow" aria-hidden="true" data-hero-glow>{LINE_2}</span>{LINE_2}</em>
         </span>
       </h1>
       <span class="swoosh" aria-hidden="true" data-hero-swoosh></span>
       <p class="hero-sub" data-hero-sub>
-        Autos a control remoto, obstáculos y toda la emoción.
+        Pistas de slot, carreras en vivo y experiencias interactivas para marcas y empresas.
       </p>
     </div>
 
     <div class="hero-bottom" data-hero-bottom>
-      <p class="hero-tag">Nosotros ponemos todo.</p>
-      <CtaButton href={`#${SECTION.howItWorks}`}>Quiero cotizar</CtaButton>
+      <CtaButton href={`#${SECTION.contactForm}`}>Quiero cotizar</CtaButton>
     </div>
   </div>
 </ParallaxBand>
@@ -68,12 +69,23 @@ import { SECTION } from '../../config/sections';
 
   .title-line {
     display: block;
+    text-wrap: balance;
     will-change: transform, clip-path;
   }
 
   .title-line--2 {
+    position: relative;
     font-style: italic;
     color: var(--accent);
+  }
+
+  .title-glow {
+    display: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    text-shadow: 0 0 42px rgb(227 20 28 / .95);
   }
 
   .swoosh {
@@ -119,6 +131,13 @@ import { SECTION } from '../../config/sections';
     .hero-sub,
     .hero-tag {
       max-width: 30ch;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .title-glow {
+      display: block;
+      will-change: opacity;
     }
   }
 

@@ -14,13 +14,20 @@ import TestimonialsSection from '../components/sections/TestimonialsSection.astr
 import Hero from '../components/sections/Hero.astro';
 import { NAV_SECTIONS } from '../config/sections';
 import { MEDIA } from '../config/media';
+import JsonLd from '../components/JsonLd.astro';
+import { homeSchema } from '../lib/seo-schema';
+import { SITE } from '../config/site';
+
+const TITLE = 'Alquiler de pistas de slot para eventos | Slotcars Uruguay';
+const DESCRIPTION = SITE.description;
 ---
 
 <Base
-  title="Landing Page | Slotcars"
-  description=""
+  title={TITLE}
+  description={DESCRIPTION}
   preloadImage={MEDIA.heroBackground}
 >
+  <JsonLd data={homeSchema()} />
   <script is:inline>history.scrollRestoration = 'manual';</script>
 
   <Nav sections={NAV_SECTIONS} />
